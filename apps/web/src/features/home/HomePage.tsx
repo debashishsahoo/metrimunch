@@ -1,13 +1,16 @@
 import { Link } from 'react-router';
 import { brand } from '@/config/brand';
-import { MealTicket } from './MealTicket';
+import { MealTicket } from '@/components/catalog/MealTicket';
 import { useFeaturedMeal } from './featuredMeal';
 
 const quickQuestions = [
-  { to: '/optimise', label: 'Most protein under $15' },
-  { to: '/optimise', label: 'Cheapest meal with 40 g protein' },
-  { to: '/explore', label: 'Best-value protein yoghurt' },
-  { to: '/explore', label: 'Lowest-calorie beers' },
+  { to: '/explore?kind=restaurant&maxPrice=1500&sort=protein', label: 'Most protein under $15' },
+  {
+    to: '/explore?kind=restaurant&minProtein=40&sort=price',
+    label: 'Cheapest meal with 40 g protein',
+  },
+  { to: '/explore?category=high-protein-yoghurt', label: 'Best-value protein yoghurt' },
+  { to: '/explore?category=beer&sort=kcal', label: 'Lowest-calorie beers' },
 ];
 
 export function HomePage() {
