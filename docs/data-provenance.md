@@ -1,0 +1,40 @@
+# Data provenance and verification
+
+## Verification statuses
+
+Every nutrition value, price and diary snapshot carries one of these statuses:
+
+| Status               | Meaning                                                   | Example                                          |
+| -------------------- | --------------------------------------------------------- | ------------------------------------------------ |
+| `official`           | Published by the restaurant, retailer or manufacturer     | A row in a chain's nutrition PDF                 |
+| `official_derived`   | Exact arithmetic on official values; the method is stored | Swap delta = (pork bowl) − (chicken bowl)        |
+| `manually_verified`  | Checked by hand against the official source               | A manufacturer panel transcribed and re-checked  |
+| `third_party`        | From another database                                     | Open Food Facts                                  |
+| `manually_collected` | Recorded by hand from a named store, listing or receipt   | A shelf price in a given suburb on a given date  |
+| `estimated`          | Uses an assumption; the method is stored and shown        | Removing an ingredient using its "extra" portion |
+| `unverified`         | Collected but not yet checked                             | Staged records awaiting review                   |
+
+When a subject has several current sources, `preferred_nutrition_profiles` picks the most trustworthy one first
+(official, derived, manually verified, third party, manually collected, estimated, unverified), then the most
+recent.
+
+## What every value records
+
+- The source document: URL, the effective date stated in the document, retrieval time and SHA-256 hash.
+- Where in the document it was read (`source_locator`) and the values exactly as printed (`source_values`).
+- When it was collected and last verified.
+- For prices: vendor, store location, ordering channel, promotion flag, and the period it was observed.
+
+## Source access review
+
+Each source in `sources` records how it may be accessed: its terms URL and review date, the robots.txt check, the
+access method, and an `access_allowed` flag. Automated collection is refused unless that flag is set, and the
+database refuses `access_allowed` for an automated method until the terms have been reviewed. Where a retailer's
+terms prohibit automated access, its data is collected manually or not at all.
+
+## Validation
+
+The database rejects structurally impossible values: negative absolute amounts, sugars above carbohydrate,
+saturated fat above total fat, per-100 g macros above 100 g, per-100 g energy above 3,800 kJ, and estimates without
+a stated method. The ingestion pipeline (Phase 3) adds softer checks that send records to human review instead of
+rejecting them, such as kJ and kcal disagreeing, energy not matching macronutrients, and prices moving sharply.
