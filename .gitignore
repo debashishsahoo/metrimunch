@@ -1,0 +1,51 @@
+# Dependencies
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+
+# Build output
+dist/
+build/
+coverage/
+*.tsbuildinfo
+dev-dist/
+
+# Environment and secrets — never commit real values
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+supabase/.env
+supabase/functions/.env
+
+# Local Supabase state and database dumps
+supabase/.branches/
+supabase/.temp/
+*.dump
+*.sql.gz
+*.backup
+
+# Source documents and ingestion artefacts (copyrighted; fetched at run time)
+ingestion/.cache/
+ingestion/downloads/
+*.pdf
+
+# Test and browser automation artefacts
+playwright-report/
+test-results/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Editors and OS
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+
+# Local-only notes
+.claude/
+*.local.md
