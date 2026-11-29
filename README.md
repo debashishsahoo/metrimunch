@@ -6,7 +6,8 @@ MetriMunch is an Australian food, nutrition and price platform. It puts verified
 Australian prices for restaurant meals, supermarket products and drinks, so you can see what you're eating, what
 it costs, and which options give you the most nutrition for your money.
 
-> **Status: in development.** The foundation (schema, security, app shell, auth) is built and tested. No real
+> **Status: in development.** The foundation (schema, security, app shell, auth) and the browsing screens are built
+> and tested. No real
 > restaurant or product data is loaded yet; the running app uses clearly labelled sample data. See
 > [Roadmap](#roadmap) and [Known limitations](#known-limitations).
 
@@ -29,8 +30,8 @@ find, for example, the cheapest way to get 40 g of protein under 700 kcal at a b
 
 | Feature                                                                    | Status                        |
 | -------------------------------------------------------------------------- | ----------------------------- |
-| Browse and search restaurants, groceries and drinks                        | Phase 2                       |
-| Nutrition and price detail with provenance                                 | Phase 2                       |
+| Browse and search restaurants, groceries and drinks                        | Built (sample data)           |
+| Nutrition and price detail with provenance                                 | Built (sample data)           |
 | Restaurant meal customisation with live totals                             | Phase 4                       |
 | Value metrics (protein per dollar, cost per 10 g protein, price per 100 g) | Started; completed in Phase 4 |
 | Meal-combination optimiser (constrained branch-and-bound)                  | Phase 5                       |
@@ -107,7 +108,7 @@ See [docs/development.md](docs/development.md) for the full workflow.
 
 0. Planning: environment, data-source research, architecture and schema design (done)
 1. Foundation: workspace, design system, schema, RLS, auth, CI (done)
-2. Core UI: explore, search, filters, detail pages
+2. Core UI: explore, search, filters, detail pages (done)
 3. Data ingestion: Python pipeline, official PDF adapters, validation and review
 4. Calculations: customisation, modifier pricing, comparisons
 5. Optimiser: constrained branch-and-bound, cross-restaurant comparison, caching
