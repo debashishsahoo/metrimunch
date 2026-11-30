@@ -13,12 +13,8 @@ import {
   type OptionNutritionRow,
 } from './menu';
 import { nutrientColumnList } from './nutrition';
-import {
-  currentSightings,
-  fetchAllPriceHistory,
-  fetchPriceHistory,
-  type PriceSighting,
-} from './provenance';
+import { currentSightings, type PriceSighting } from './prices';
+import { fetchAllPriceHistory, fetchPriceHistory } from './provenance';
 
 /** One size of one menu item, with everything the calculator needs. */
 export interface LoadedMenuItem {

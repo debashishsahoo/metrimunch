@@ -1,6 +1,7 @@
 import { fetchAllPages } from '@/lib/paging';
 import { supabase } from '@/lib/supabase';
 import type { SourceDocument } from '@/components/catalog/SourceCitation';
+import type { PriceSighting } from './prices';
 import type { PriceChannel, VerificationStatus } from './types';
 
 /** Loads the documents behind a set of values, keyed by document id. */
@@ -26,20 +27,6 @@ export async function fetchSourceDocuments(ids: string[]): Promise<Map<string, S
       },
     ]),
   );
-}
-
-export interface PriceSighting {
-  id: string;
-  priceCents: number;
-  channel: PriceChannel;
-  isPromotion: boolean;
-  promotionLabel: string | null;
-  firstSeenAt: string;
-  lastSeenAt: string;
-  status: VerificationStatus;
-  vendorName: string;
-  locationName: string | null;
-  sourceDocumentId: string;
 }
 
 type PriceSubject = 'product_variant_id' | 'menu_item_variant_id' | 'modifier_option_id';
@@ -115,23 +102,3 @@ function groupBySubject(rows: PriceRow[]): Map<string, PriceSighting[]> {
   }
   return bySubject;
 }
-
-/** The latest sighting per vendor location and channel; older ones are history. */
-export function currentSightings(history: PriceSighting[]): PriceSighting[] {
-  const seen = new Set<string>();
-  const current: PriceSighting[] = [];
-  for (const sighting of history) {
-    const key = `${sighting.vendorName}|${sighting.locationName ?? ''}|${sighting.channel}`;
-    if (seen.has(key)) continue;
-    seen.add(key);
-    current.push(sighting);
-  }
-  return current;
-}
-
-export const channelLabels: Record<PriceChannel, string> = {
-  in_store: 'In store',
-  online_pickup: 'Online, pickup',
-  online_delivery: 'Online, delivery',
-  website_listing: 'Website listing',
-};
