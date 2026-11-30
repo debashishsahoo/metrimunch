@@ -12,6 +12,7 @@ import { SignInPage } from '@/features/auth/SignInPage';
 import { AuthCallbackPage } from '@/features/auth/AuthCallbackPage';
 import { DataSourcesPage } from '@/features/about/DataSourcesPage';
 import { NotFoundPage } from '@/features/errors/NotFoundPage';
+import { AdminPage } from '@/features/admin/AdminPage';
 
 export const router = createBrowserRouter([
   {
@@ -30,6 +31,7 @@ export const router = createBrowserRouter([
       { path: 'sign-in', Component: SignInPage },
       { path: 'auth/callback', Component: AuthCallbackPage },
       { path: 'about/data', Component: DataSourcesPage },
+      { path: 'admin', Component: AdminPage },
       { path: '*', Component: NotFoundPage },
     ],
   },
