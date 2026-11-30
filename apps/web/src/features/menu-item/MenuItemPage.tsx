@@ -10,6 +10,8 @@ import {
   type Selection,
 } from '@metrimunch/core';
 import { CompareButton } from '@/components/catalog/CompareButton';
+import { AddToDiary } from '@/components/diary/AddToDiary';
+import { entryFromMeal } from '@/diary/logging';
 import { DetailError, DetailLoading, DetailNotFound } from '@/components/catalog/DetailStates';
 import { MealTicket } from '@/components/catalog/MealTicket';
 import { NutritionPanel } from '@/components/catalog/NutritionPanel';
@@ -61,6 +63,10 @@ function MenuItemView({ detail }: { detail: MenuItemDetail }) {
   // Totals that leave out an unpublished change aren't shown as if they were the meal's.
   const totals = meal.anchor && meal.nutritionComplete ? meal.nutrients : null;
   const canCustomise = model.groups.length > 0;
+  const sizeLabel = detail.sizes.find((size) => size.slug === detail.selectedSize)?.label;
+  // The size matters in a diary ("Burrito Bowl, Mini"), but not when there's only one.
+  const loggedName =
+    detail.sizes.length > 1 && sizeLabel ? `${detail.name}, ${sizeLabel}` : detail.name;
 
   return (
     <article className="space-y-5 pb-24 lg:pb-0">
@@ -133,6 +139,22 @@ function MenuItemView({ detail }: { detail: MenuItemDetail }) {
             }}
           />
           <AccuracyNote meal={meal} className="mt-2" />
+          <div className="mt-3">
+            <AddToDiary
+              summary={`${loggedName}${isCustomised ? ', customised' : ''}`}
+              disabled={!meal.anchor}
+              build={(placement) =>
+                entryFromMeal(placement, {
+                  variantId: detail.variantId,
+                  itemName: loggedName,
+                  selection,
+                  meal,
+                  quantity: 1,
+                  customised: isCustomised,
+                })
+              }
+            />
+          </div>
         </div>
 
         {canCustomise ? (
