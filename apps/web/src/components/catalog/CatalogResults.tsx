@@ -66,9 +66,10 @@ export function CatalogResults({ filters, onClearFilters }: CatalogResultsProps)
 
   return (
     <section aria-label="Results">
-      <p className="mb-3 text-sm text-ink-muted" aria-live="polite">
+      {/* A heading, so result cards (h3) sit under it in the outline. */}
+      <h2 className="mb-3 text-sm font-normal text-ink-muted" aria-live="polite">
         {total === 1 ? '1 result' : `${String(total)} results`}
-      </p>
+      </h2>
       <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {entries.map((entry) => (
           <li key={entry.id}>

@@ -78,7 +78,7 @@ export function ResultCard({
         <Link
           to={href}
           className="mt-3 inline-block font-semibold text-beetroot hover:underline"
-          aria-label={`Open ${item.name} with these changes`}
+          aria-label={`Open this order: ${item.name}, ${item.sizeLabel}`}
         >
           Open this order
         </Link>

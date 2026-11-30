@@ -14,7 +14,7 @@ export const brand = {
     paper: '#F4F7F5',
     ink: '#13231F',
     beetroot: '#A3195B',
-    protein: '#0E7C74',
-    energy: '#C77700',
+    protein: '#0C736C',
+    energy: '#9C5C00',
   },
 } as const;

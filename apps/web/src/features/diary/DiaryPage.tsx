@@ -99,7 +99,10 @@ export function DiaryPage() {
       ) : (
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
           {/* Totals first on phones; beside the meals on wide screens. */}
-          <aside className="space-y-3 lg:sticky lg:top-24 lg:col-start-2 lg:row-start-1">
+          <aside
+            aria-label="Day summary"
+            className="space-y-3 lg:sticky lg:top-24 lg:col-start-2 lg:row-start-1"
+          >
             <DaySummary totals={dayTotals(entries)} targets={currentTargets} />
             <div className="flex flex-wrap items-center gap-3">
               <Button
