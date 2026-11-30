@@ -38,6 +38,7 @@ Each has a short decision record in [`decisions/`](decisions/).
 | Nutrition and prices attach to subjects through exclusive-arc foreign keys                  | [0003](decisions/0003-exclusive-arc-subjects.md)                |
 | Guests keep data locally and migrate it on sign-up, instead of using anonymous auth         | [0004](decisions/0004-local-first-guests.md)                    |
 | Sources whose terms prohibit scraping are collected by hand and parsed locally              | [0005](decisions/0005-manual-collection-where-terms-require.md) |
+| Customised totals start from the closest published build and never treat unknowns as zero   | [0006](decisions/0006-customised-totals.md)                     |
 
 ## Web app structure
 
@@ -54,6 +55,21 @@ apps/web/src/
   lib/              Supabase client, env validation, formatting, generated DB types
   styles/           Tailwind entry point and design tokens
 ```
+
+## How a customised order is totalled
+
+`packages/core/src/customisation/calculate.ts` does this in one pass, and the menu page, the option hints and (from
+Phase 5) the optimiser all call it, so they can't disagree.
+
+1. Pick the published build that matches the most choose-one picks (filling, heat); the standard build wins ties.
+2. For each choose-one group that differs, use the option's published change, or the difference between two published
+   builds that differ only in that group. An exact pair is "calculated from official"; a pair that differs elsewhere
+   too is an estimate.
+3. For extras, add the published change once per unit beyond the build. Only extra units are charged.
+4. A nutrient is known in the total only if every term knows it. A change with no published figures makes the total
+   incomplete, and the app shows a dash rather than a partial sum.
+
+Each step becomes a line of the "how we calculated this" trace, with its own status.
 
 ## Ingestion
 
