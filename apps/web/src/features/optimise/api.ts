@@ -9,7 +9,8 @@ import {
   type MenuStructure,
 } from '@/catalog/menu';
 import { nutrientColumnList } from '@/catalog/nutrition';
-import { currentSightings, fetchAllPriceHistory } from '@/catalog/provenance';
+import { currentSightings } from '@/catalog/prices';
+import { fetchAllPriceHistory } from '@/catalog/provenance';
 import { fetchAllPages } from '@/lib/paging';
 import { supabase } from '@/lib/supabase';
 

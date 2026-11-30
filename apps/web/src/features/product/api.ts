@@ -7,12 +7,8 @@ import {
   type Nutrients,
 } from '@metrimunch/core';
 import { nutrientColumnList, toNutrients } from '@/catalog/nutrition';
-import {
-  currentSightings,
-  fetchPriceHistory,
-  fetchSourceDocuments,
-  type PriceSighting,
-} from '@/catalog/provenance';
+import { currentSightings, type PriceSighting } from '@/catalog/prices';
+import { fetchPriceHistory, fetchSourceDocuments } from '@/catalog/provenance';
 import {
   toCatalogEntry,
   type CatalogEntry,

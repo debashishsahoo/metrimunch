@@ -10,12 +10,8 @@ import {
   type MenuStructure,
 } from '@/catalog/menu';
 import { nutrientColumnList, toNutrients } from '@/catalog/nutrition';
-import {
-  currentSightings,
-  fetchPriceHistory,
-  fetchSourceDocuments,
-  type PriceSighting,
-} from '@/catalog/provenance';
+import { currentSightings, type PriceSighting } from '@/catalog/prices';
+import { fetchPriceHistory, fetchSourceDocuments } from '@/catalog/provenance';
 import type { VerificationStatus } from '@/catalog/types';
 import type { SourceDocument } from '@/components/catalog/SourceCitation';
 import { supabase } from '@/lib/supabase';

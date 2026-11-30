@@ -1,6 +1,6 @@
 import type { Anchor, MenuModel, Nutrients, OptionRule } from '@metrimunch/core';
 import { toNutrients, type NutrientColumns } from './nutrition';
-import { channelLabels, currentSightings, type PriceSighting } from './provenance';
+import { channelLabels, currentSightings, type PriceSighting } from './prices';
 import type { VerificationStatus } from './types';
 
 /**
