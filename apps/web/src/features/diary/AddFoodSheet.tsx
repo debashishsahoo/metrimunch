@@ -7,13 +7,13 @@ import { useCustomFoods, useDiaryActions, useRecentEntries, useSavedMeals } from
 import {
   catalogServingColumns,
   copyEntry,
-  entriesForSavedMeal,
   entryFromCustomFood,
   entryFromServing,
   toCatalogServing,
   type Placement,
 } from '@/diary/logging';
 import type { DiaryEntry, MealSlot } from '@/diary/model';
+import { entriesForSavedMeal } from '@/diary/savedMeals';
 import { cn } from '@/lib/cn';
 import { formatNumber } from '@/lib/format';
 import { supabase } from '@/lib/supabase';
