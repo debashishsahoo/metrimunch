@@ -11,7 +11,7 @@ export async function fetchSourceDocuments(ids: string[]): Promise<Map<string, S
 
   const { data, error } = await supabase
     .from('source_documents')
-    .select('id, title, url, effective_date, retrieved_at, source:sources!inner(name)')
+    .select('id, title, url, effective_date, retrieved_at, source:sources!inner(name, attribution)')
     .in('id', unique);
   if (error) throw error;
 
@@ -24,6 +24,7 @@ export async function fetchSourceDocuments(ids: string[]): Promise<Map<string, S
         effectiveDate: row.effective_date,
         retrievedAt: row.retrieved_at,
         sourceName: row.source.name,
+        attribution: row.source.attribution,
       },
     ]),
   );

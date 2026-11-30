@@ -7,6 +7,8 @@ export interface SourceDocument {
   effectiveDate: string | null;
   retrievedAt: string;
   sourceName: string;
+  /** Credit the source's licence asks for, shown with its data. */
+  attribution?: string | null;
 }
 
 /** Where a set of values came from, with a link to the original where there is one. */
@@ -33,6 +35,7 @@ export function SourceCitation({ document }: { document: SourceDocument }) {
         {document.sourceName}
         {document.effectiveDate ? `, current at ${formatDate(document.effectiveDate)}` : ''}
       </p>
+      {document.attribution ? <p className="text-ink-muted">{document.attribution}</p> : null}
     </div>
   );
 }

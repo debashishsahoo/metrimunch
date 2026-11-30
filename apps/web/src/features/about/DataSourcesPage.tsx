@@ -1,5 +1,6 @@
 import { PageHeader } from '@/components/ui/PageHeader';
 import { brand } from '@/config/brand';
+import { usePublicSources } from './api';
 
 const statuses = [
   {
@@ -11,6 +12,11 @@ const statuses = [
     name: 'Derived',
     meaning: 'Exact arithmetic on official figures, such as the difference between two menu items.',
     tone: 'bg-trust-derived',
+  },
+  {
+    name: 'Third-party',
+    meaning: 'From an open database such as Open Food Facts, not the business itself.',
+    tone: 'bg-trust-manual',
   },
   {
     name: 'Manually collected',
@@ -47,7 +53,42 @@ export function DataSourcesPage() {
           </li>
         ))}
       </ul>
+      <Sources />
       <p className="mt-6 text-ink-muted">{brand.disclaimer}</p>
     </article>
+  );
+}
+
+function Sources() {
+  const sources = usePublicSources();
+  if (!sources.data || sources.data.length === 0) return null;
+  return (
+    <>
+      <h2 className="mt-8 text-lg font-bold">Our sources</h2>
+      <ul className="mt-3 space-y-4">
+        {sources.data.map((source) => (
+          <li key={source.slug}>
+            <p className="font-medium">
+              {source.homepageUrl ? (
+                <a
+                  href={source.homepageUrl}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="underline decoration-line underline-offset-4 hover:text-beetroot"
+                >
+                  {source.name}
+                </a>
+              ) : (
+                source.name
+              )}
+            </p>
+            {source.accessNotes ? (
+              <p className="text-sm text-ink-muted">{source.accessNotes}</p>
+            ) : null}
+            {source.attribution ? <p className="text-sm">{source.attribution}</p> : null}
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }
