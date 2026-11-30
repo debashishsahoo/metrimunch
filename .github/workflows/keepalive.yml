@@ -1,0 +1,35 @@
+# Supabase pauses free projects after about a week without database activity.
+# One tiny public read a week keeps the project awake. It uses the
+# publishable key, which is public by design (row-level security decides what
+# it can see), so it's a repository variable, not a secret.
+#
+# Needs repository variables SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY.
+
+name: Keep database awake
+
+on:
+  schedule:
+    - cron: '0 20 * * 1' # Monday, 06:00 AEST
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    name: Read one catalog row
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+      SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+    steps:
+      - name: Ping
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_PUBLISHABLE_KEY" ]; then
+            echo "::notice::SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY aren't set; nothing to keep awake."
+            exit 0
+          fi
+          curl --fail --silent --show-error --max-time 30 \
+            -H "apikey: $SUPABASE_PUBLISHABLE_KEY" \
+            "$SUPABASE_URL/rest/v1/catalog_entries?select=entry_id&limit=1" > /dev/null
+          echo "Database answered."
