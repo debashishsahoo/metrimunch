@@ -91,12 +91,10 @@ async function fetchMenuItem(
       ? supabase
           .from('preferred_nutrition_profiles')
           .select(
-            `${nutrientColumnList}, serving_quantity, serving_unit, verification_status, collected_at, last_verified_at, source_document_id`,
+            `${nutrientColumnList}, basis, serving_quantity, serving_unit, verification_status, collected_at, last_verified_at, source_document_id`,
           )
           .eq('menu_configuration_id', standard.id)
-          .eq('basis', 'per_serving')
-          .maybeSingle()
-      : Promise.resolve({ data: null, error: null }),
+      : Promise.resolve({ data: [], error: null }),
     optionIds.length > 0
       ? supabase
           .from('preferred_nutrition_profiles')
@@ -111,7 +109,9 @@ async function fetchMenuItem(
   if (anchorNutrition.error) throw anchorNutrition.error;
   if (optionNutrition.error) throw optionNutrition.error;
 
-  const anchor = anchorNutrition.data;
+  const anchor = anchorNutrition.data.find((row) => row.basis === 'per_serving') ?? null;
+  // Some chains publish per-100 g values directly (but no serve weight); prefer those.
+  const publishedPer100 = anchorNutrition.data.find((row) => row.basis === 'per_100g') ?? null;
   const perServing = anchor ? toNutrients(anchor) : null;
   const servingGrams = anchor?.serving_unit === 'g' ? anchor.serving_quantity : null;
 
@@ -154,10 +154,9 @@ async function fetchMenuItem(
     vendorSlug: item.vendor.slug,
     categoryName: item.category?.name ?? null,
     isSample: item.is_sample || item.vendor.is_sample,
-    sizes: item.variants.map((candidate) => ({
-      slug: candidate.slug,
-      label: candidate.size_label,
-    })),
+    sizes: [...item.variants]
+      .sort((a, b) => sizeRank(a.size_label) - sizeRank(b.size_label))
+      .map((candidate) => ({ slug: candidate.slug, label: candidate.size_label })),
     selectedSize: variant.slug,
     standardBuildLabel: standard?.label ?? null,
     components: variant.components.map((entry) => ({
@@ -169,7 +168,11 @@ async function fetchMenuItem(
     })),
     groups,
     perServing,
-    per100g: perServing && servingGrams ? servingToPer100(perServing, servingGrams) : null,
+    per100g: publishedPer100
+      ? toNutrients(publishedPer100)
+      : perServing && servingGrams
+        ? servingToPer100(perServing, servingGrams)
+        : null,
     servingGrams,
     nutritionStatus: anchor?.verification_status ?? null,
     nutritionCheckedAt: anchor ? (anchor.last_verified_at ?? anchor.collected_at) : null,
@@ -183,4 +186,12 @@ export function useMenuItem(vendorSlug: string, itemSlug: string, sizeSlug: stri
     queryKey: ['menu-item', vendorSlug, itemSlug, sizeSlug],
     queryFn: () => fetchMenuItem(vendorSlug, itemSlug, sizeSlug),
   });
+}
+
+const SIZE_ORDER = ['kids', 'mini', 'small', 'regular', 'medium', 'large', 'big', 'family'];
+
+/** Orders sizes smallest first; unknown labels keep their relative order at the end. */
+export function sizeRank(label: string): number {
+  const index = SIZE_ORDER.findIndex((size) => label.toLowerCase().startsWith(size));
+  return index === -1 ? SIZE_ORDER.length : index;
 }
