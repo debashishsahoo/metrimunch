@@ -42,6 +42,21 @@ export function emptyNutrients(): Nutrients {
   };
 }
 
+/** Every nutrient known and zero: "no change", as opposed to unknown. */
+export function zeroNutrients(): Nutrients {
+  return {
+    energyKj: 0,
+    energyKcal: 0,
+    proteinG: 0,
+    carbohydrateG: 0,
+    sugarsG: 0,
+    fatTotalG: 0,
+    fatSaturatedG: 0,
+    fibreG: 0,
+    sodiumMg: 0,
+  };
+}
+
 /** True when any core nutrient is missing. */
 export function isIncomplete(nutrients: Nutrients): boolean {
   return NUTRIENT_KEYS.some((key) => nutrients[key] === null);
