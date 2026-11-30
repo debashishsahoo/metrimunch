@@ -91,13 +91,24 @@ describe('optimise: performance', () => {
   const limits = { nutrients: { energyKcal: { max: 900 }, proteinG: { min: 45 } } };
   const target = { energyKcal: 750, proteinG: 60 };
 
-  it('answers every objective within 50 ms with the practical preset', () => {
+  /*
+   * The product target is under 50 ms per item on a phone; on a laptop these
+   * take 1-12 ms. Shared CI runners are several times slower and noisy, so
+   * the budget is checked two ways: the number of orders examined (which
+   * doesn't depend on the machine, and is what actually grows if pruning
+   * breaks) and a generous time limit that only catches something drastic.
+   */
+  const NODE_BUDGET = 50_000; // the worst objective here examines about 21,000
+  const TIME_LIMIT_MS = 250;
+
+  it('stays within its search budget for every objective with the practical preset', () => {
     // Warm up the JIT so the measurement reflects steady state.
     optimise(model, { objective: 'balanced', limits, target, completeness: 'practical' });
     for (const objective of objectives) {
       const { result, ms } = timed(model, { objective, limits, target, completeness: 'practical' });
       expect(result.complete).toBe(true);
-      expect(ms).toBeLessThan(50);
+      expect(result.nodes).toBeLessThan(NODE_BUDGET);
+      expect(ms).toBeLessThan(TIME_LIMIT_MS);
     }
   });
 
