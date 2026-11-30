@@ -49,7 +49,8 @@ apps/web/src/
   features/<name>/  one folder per screen or capability; features don't import each other
   components/ui/    small shared primitives (Button, EmptyState, PageHeader)
   components/brand/ logo and wordmark
-  catalog/          shared browsing data layer: URL filters, catalog queries, price and source lookups
+  catalog/          shared browsing data layer: URL filters, catalog queries, menu models, price and source lookups
+  diary/            the diary's data layer: schemas, the guest (IndexedDB) and account (Supabase) stores, logging
   components/catalog/ cards, nutrition panel, price list, trust notes and citations used across pages
   components/data/  sample-data badge
   config/brand.ts   name, tagline, disclaimer and core colours, kept in one place
@@ -71,6 +72,17 @@ Phase 5) the optimiser all call it, so they can't disagree.
    incomplete, and the app shows a dash rather than a partial sum.
 
 Each step becomes a line of the "how we calculated this" trace, with its own status.
+
+## How the diary stores things
+
+A diary entry is a **snapshot**: it copies the nutrition and price at the moment it's logged (`core/diary/snapshot.ts`),
+so a past day never changes when a menu is updated. It still links back to the item, so it can be logged again.
+Saved meals are the opposite: templates that are recalculated from current data each time they're logged.
+
+Day totals (`core/diary/day.ts`) count gaps: if one entry has no published fibre, the day shows "at least" the sum of
+the rest. Targets are effective-dated (`core/diary/targets.ts`), so changing a goal doesn't rewrite earlier days.
+
+Guests' diaries live on the device and move into their account when they sign in ([0004](decisions/0004-local-first-guests.md)).
 
 ## How the optimiser searches
 
