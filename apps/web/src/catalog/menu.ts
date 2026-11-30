@@ -45,7 +45,7 @@ export interface MenuStructure {
 
 /** The modifier groups embedded in a variant query. */
 export const menuGroupsSelect = `groups:modifier_groups(id, name, min_select, max_select, sort_order,
-      options:modifier_options(id, label, action, is_default, max_quantity, sort_order))`;
+      options:modifier_options(id, label, action, is_default, max_quantity, sort_order, status))`;
 export const menuConfigurationsSelect = `configurations:menu_configurations(id, label, is_standard,
       options:menu_configuration_options(option_id))`;
 
@@ -62,6 +62,7 @@ interface GroupRow {
     is_default: boolean;
     max_quantity: number;
     sort_order: number;
+    status: 'active' | 'discontinued';
   }[];
 }
 
@@ -100,34 +101,39 @@ export function toMenuGroups(
   optionPrices: ReadonlyMap<string, PriceSighting[]>,
 ): MenuGroupDetail[] {
   const deltas = new Map(optionNutrition.map((row) => [row.modifier_option_id, row]));
-  return [...groups]
-    .sort((a, b) => a.sort_order - b.sort_order)
-    .map((group) => ({
-      id: group.id,
-      name: group.name,
-      minSelect: group.min_select,
-      maxSelect: group.max_select,
-      options: [...group.options]
-        .sort((a, b) => a.sort_order - b.sort_order)
-        .map((option) => {
-          const delta = deltas.get(option.id);
-          return {
-            id: option.id,
-            label: option.label,
-            action: option.action,
-            isDefault: option.is_default,
-            maxQuantity: option.max_quantity,
-            delta: delta ? toNutrients(delta) : null,
-            deltaStatus: delta?.verification_status ?? null,
-            pricesByPlace: Object.fromEntries(
-              currentSightings(optionPrices.get(option.id) ?? []).map((sighting) => [
-                placeKey(sighting),
-                sighting.priceCents,
-              ]),
-            ),
-          };
-        }),
-    }));
+  return (
+    [...groups]
+      .sort((a, b) => a.sort_order - b.sort_order)
+      // Options the restaurant no longer offers are kept for history but not shown.
+      .map((group) => ({ ...group, options: group.options.filter((o) => o.status === 'active') }))
+      .filter((group) => group.options.length > 0)
+      .map((group) => ({
+        id: group.id,
+        name: group.name,
+        minSelect: group.min_select,
+        maxSelect: group.max_select,
+        options: [...group.options]
+          .sort((a, b) => a.sort_order - b.sort_order)
+          .map((option) => {
+            const delta = deltas.get(option.id);
+            return {
+              id: option.id,
+              label: option.label,
+              action: option.action,
+              isDefault: option.is_default,
+              maxQuantity: option.max_quantity,
+              delta: delta ? toNutrients(delta) : null,
+              deltaStatus: delta?.verification_status ?? null,
+              pricesByPlace: Object.fromEntries(
+                currentSightings(optionPrices.get(option.id) ?? []).map((sighting) => [
+                  placeKey(sighting),
+                  sighting.priceCents,
+                ]),
+              ),
+            };
+          }),
+      }))
+  );
 }
 
 /** Every published build with per-serve nutrition becomes a starting point for the calculator. */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildMenuModel } from './menu';
+import { buildMenuModel, toMenuGroups } from './menu';
 import { bowlDetail } from '@/features/menu-item/testFixtures';
 
 const priceOf = (model: ReturnType<typeof buildMenuModel>, optionId: string) =>
@@ -23,5 +23,44 @@ describe('buildMenuModel', () => {
     const model = buildMenuModel(bowlDetail(), null);
     expect(model.basePriceCents).toBeNull();
     expect(priceOf(model, 'beef')).toBeNull();
+  });
+});
+
+describe('toMenuGroups', () => {
+  const option = (id: string, status: 'active' | 'discontinued') => ({
+    id,
+    label: id,
+    action: 'add' as const,
+    is_default: false,
+    max_quantity: 1,
+    sort_order: 0,
+    status,
+  });
+
+  it('hides options the restaurant no longer offers, and groups left empty', () => {
+    const groups = toMenuGroups(
+      [
+        {
+          id: 'g1',
+          name: 'Sauces',
+          min_select: 0,
+          max_select: null,
+          sort_order: 0,
+          options: [option('mayo', 'active'), option('old', 'discontinued')],
+        },
+        {
+          id: 'g2',
+          name: 'Gone',
+          min_select: 0,
+          max_select: null,
+          sort_order: 1,
+          options: [option('x', 'discontinued')],
+        },
+      ],
+      [],
+      new Map(),
+    );
+    expect(groups.map((group) => group.name)).toEqual(['Sauces']);
+    expect(groups[0]?.options.map((o) => o.id)).toEqual(['mayo']);
   });
 });
