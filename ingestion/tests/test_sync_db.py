@@ -11,8 +11,9 @@ import pytest
 from conftest import remove_source
 
 from metrimunch_ingest.load.runs import register_source, settle_reminders
+from metrimunch_ingest.models import Trigger
 from metrimunch_ingest.sources import MANUAL_PRICES, SourceDefinition
-from metrimunch_ingest.sync import Trigger, run_sync
+from metrimunch_ingest.sync import run_sync
 
 pytestmark = pytest.mark.database
 

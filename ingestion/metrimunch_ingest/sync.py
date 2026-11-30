@@ -24,10 +24,10 @@ from typing import Literal, Protocol
 
 import psycopg
 
-from metrimunch_ingest.load.runs import connect, settle_reminders
-from metrimunch_ingest.sources import SOURCES, SourceDefinition
-
-Trigger = Literal["schedule", "manual", "admin_request"]
+from metrimunch_ingest.adapters.open_food_facts.collector import OpenFoodFactsCollector
+from metrimunch_ingest.load.runs import connect, register_source, settle_reminders
+from metrimunch_ingest.models import Trigger
+from metrimunch_ingest.sources import OPEN_FOOD_FACTS, SOURCES, SourceDefinition
 
 
 class AutomatedCollector(Protocol):
@@ -36,9 +36,11 @@ class AutomatedCollector(Protocol):
     def refresh(self, database_url: str, trigger: Trigger, triggered_by: str) -> str: ...
 
 
-# Sources with an automated collector, by slug. Empty until a source's terms
-# allow automated access (see docs/data-provenance.md).
-COLLECTORS: dict[str, AutomatedCollector] = {}
+# Sources with an automated collector, by slug. A source only gets one once
+# its terms have been read and allow automated access (see sources.py).
+COLLECTORS: dict[str, AutomatedCollector] = {
+    OPEN_FOOD_FACTS.slug: OpenFoodFactsCollector(),
+}
 
 
 @dataclass
@@ -185,6 +187,10 @@ def run_sync(
     summary = SyncSummary(checked_at=started.isoformat())
 
     with connect(database_url) as conn:
+        # Every registered source exists in the database with its current
+        # access decision, so a newly added one is due straight away.
+        for definition in known.values():
+            register_source(conn, definition)
         due = find_due(conn, started, only=only, force=force)
         conn.commit()
 

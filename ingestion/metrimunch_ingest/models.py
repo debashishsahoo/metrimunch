@@ -24,6 +24,8 @@ VerificationStatus = Literal[
     "estimated",
     "unverified",
 ]
+# How a run was started: the daily schedule, someone at the command line, or an admin's request.
+Trigger = Literal["schedule", "manual", "admin_request"]
 ComponentClass = Literal[
     "base",
     "protein",
