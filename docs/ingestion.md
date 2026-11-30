@@ -96,6 +96,24 @@ export METRIMUNCH_DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:54322/po
 The database URL is never defaulted, so a run can't write to the wrong database by accident. Downloaded PDFs go in
 `ingestion/downloads/`, which is gitignored.
 
+## Open Food Facts
+
+Supermarket products and drinks come from [Open Food Facts](https://world.openfoodfacts.org), the first source whose
+terms allow automated access. Only the barcodes in `ingestion/data/open_food_facts.csv` are read, each with the
+MetriMunch category it belongs in, so the catalogue grows deliberately.
+
+- **Choosing products.** `python -m metrimunch_ingest off-candidates yogurts` lists the most-scanned products in an
+  Open Food Facts category that are sold in Australia, keeping only Australian barcodes (GS1 prefixes 930–939). Add
+  the ones you want to the CSV.
+- **Reading them.** The collector runs as part of `sync` (monthly) or with
+  `sync --source open-food-facts --force`. It waits between requests to stay under the published limits, names itself
+  in the User-Agent (set `METRIMUNCH_CONTACT` to add a contact you're happy to publish), and stops on 403 or 429.
+- **What's stored.** Each product's record is a source document (its Open Food Facts page, fingerprinted). Nutrition
+  is stored per 100 g or ml as `third_party`, with the raw values kept for audit. Sodium is converted from grams. A
+  changed record closes the old figures and adds new ones; an unchanged one is only marked as checked.
+- **What's refused.** Products with an unreadable pack size, no energy value (food), no ABV (drinks), or values that
+  fail the nutrition rules are not imported, and each becomes a review item.
+
 ## Scheduled refresh
 
 `python -m metrimunch_ingest sync` works out which sources are due (their interval has passed, or an admin asked for a

@@ -116,17 +116,18 @@ See [docs/development.md](docs/development.md) for the full workflow.
 5. Optimiser: exact branch-and-bound, cross-restaurant results, completeness presets (done)
 6. Diary: guest diary, saved meals, targets, account sync (done)
 7. Data sync: scheduled refreshes, rate limits, logs, admin view (done)
-8. Coverage: more restaurants, supermarket products, beer and cider
+8. Coverage: supermarket products, beer and cider via Open Food Facts (done); Subway pending a manual download
 9. PWA and polish
 10. Deployment and final review
 
 ## Data coverage
 
-| Source                                                     | What's loaded                      | Notes                                                                                           |
-| ---------------------------------------------------------- | ---------------------------------- | ----------------------------------------------------------------------------------------------- |
-| Guzman y Gomez, nutrition guide current at 29 Oct 2026     | 76 menu items, 482 nutrition facts | Fillings, sizes, spicy and swap changes, extras with portion weights                            |
-| Zambrero, nutritional information correct as of 3 Nov 2026 | 15 menu items, 446 nutrition facts | Per serve and per 100 g, by filling and size, excluding sauce                                   |
-| Restaurant prices                                          | None yet                           | Both chains' terms prohibit automated collection; prices are entered by hand from a named store |
+| Source                                                     | What's loaded                                    | Notes                                                                                                            |
+| ---------------------------------------------------------- | ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| Guzman y Gomez, nutrition guide current at 29 Oct 2026     | 76 menu items, 482 nutrition facts               | Fillings, sizes, spicy and swap changes, extras with portion weights                                             |
+| Zambrero, nutritional information correct as of 3 Nov 2026 | 15 menu items, 446 nutrition facts               | Per serve and per 100 g, by filling and size, excluding sauce                                                    |
+| Open Food Facts, a curated list of 70 Australian barcodes  | 46 products in 10 categories (6 beers, 4 ciders) | Third-party data under the ODbL, credited on every page; 23 records refused for incomplete or contradictory data |
+| Restaurant prices                                          | None yet                                         | Both chains' terms prohibit automated collection; prices are entered by hand from a named store                  |
 
 Each run records issues for review: rows the parsers don't model yet, and inconsistencies in the source documents
 themselves (one Zambrero build is withheld because its printed kJ and kcal disagree by 12%). See
@@ -136,6 +137,8 @@ themselves (one Zambrero build is withheld because its printed kJ and kcal disag
 
 - **No restaurant prices yet.** They are collected by hand, so value-for-money figures appear only once prices are
   entered. Sample data used for development is flagged in the database and badged in the UI.
+- **Some chains can't be included.** Mad Mex's terms forbid data mining and copying its nutrition calculator, and
+  Grill'd doesn't publish per-item nutrition. See [data provenance](docs/data-provenance.md).
 - **Customisation depth differs by chain.** GYG publishes the effect of extras and swaps, so most changes are exact.
   Zambrero publishes complete items only, so changes are limited to choices it publishes builds for. Every total says
   whether it is official, calculated exactly from official figures, estimated or incomplete.

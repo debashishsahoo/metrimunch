@@ -34,11 +34,20 @@ terms prohibit automated access, its data is collected manually or not at all.
 
 Current decisions:
 
-| Source         | Terms                                                                 | Decision                                         |
-| -------------- | --------------------------------------------------------------------- | ------------------------------------------------ |
-| Guzman y Gomez | cl. 5.2(g) prohibits scraping or extracting information with software | Guide downloaded by hand; prices entered by hand |
-| Zambrero       | cl. 8.4(e) doesn't authorise systematic downloading or scraping       | Guide downloaded by hand; prices entered by hand |
-| ALDI           | Prohibits access by automated means                                   | Manual only                                      |
+| Source          | Terms                                                                                                    | Decision                                                                                                     |
+| --------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Guzman y Gomez  | cl. 5.2(g) prohibits scraping or extracting information with software                                    | Guide downloaded by hand; prices entered by hand                                                             |
+| Zambrero        | cl. 8.4(e) doesn't authorise systematic downloading or scraping                                          | Guide downloaded by hand; prices entered by hand                                                             |
+| ALDI            | Prohibits access by automated means                                                                      | Manual only                                                                                                  |
+| Subway (AU)     | Section 6 prohibits robots and scrapers, and copying or republishing content                             | Guide can be downloaded by hand and parsed locally, like GYG (not yet imported)                              |
+| Mad Mex         | cl. 7.1(c) prohibits data mining; content may not be copied or reproduced                                | Not collected: the nutrition calculator is the only source, and copying it either way breaches the terms     |
+| Grill'd         | Content may not be stored in any electronic retrieval system                                             | Not collected: no per-item nutrition is published anyway                                                     |
+| Open Food Facts | Open Database License: attribution and share-alike; API limits 15 product reads and 10 searches a minute | Automated: a curated list of barcodes, read politely; stored as `third_party` with each product's page cited |
+
+Open Food Facts data is crowd-sourced, so it's marked third-party everywhere it appears, checked by the same validation
+rules as official sources, and credited on every page that uses it. Under the ODbL, the Open Food Facts-derived part
+of MetriMunch's catalogue is available under the same licence. Product photos (CC BY-SA, with separate trademark
+rights) aren't used.
 
 ## Validation
 
