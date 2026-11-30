@@ -39,6 +39,7 @@ Each has a short decision record in [`decisions/`](decisions/).
 | Guests keep data locally and migrate it on sign-up, instead of using anonymous auth         | [0004](decisions/0004-local-first-guests.md)                    |
 | Sources whose terms prohibit scraping are collected by hand and parsed locally              | [0005](decisions/0005-manual-collection-where-terms-require.md) |
 | Customised totals start from the closest published build and never treat unknowns as zero   | [0006](decisions/0006-customised-totals.md)                     |
+| The optimiser is an exact branch-and-bound search that runs in a Web Worker                 | [0007](decisions/0007-exact-optimiser-in-the-browser.md)        |
 
 ## Web app structure
 
@@ -70,6 +71,22 @@ Phase 5) the optimiser all call it, so they can't disagree.
    incomplete, and the app shows a dash rather than a partial sum.
 
 Each step becomes a line of the "how we calculated this" trace, with its own status.
+
+## How the optimiser searches
+
+`packages/core/src/optimiser/search.ts` is the entry point (`optimise(model, request)`).
+
+1. `request.ts` defines the goals (the same seven as the database enum), limits and completeness presets.
+2. `objectives.ts` turns each goal into a score (higher is better) and a bound: the best score any order could
+   reach if each total lands anywhere in a given range.
+3. `items.ts` lists the extras the search may change for one starting build, with what each quantity changes.
+   Anything without published figures is pinned to what the build already has.
+4. `search.ts` tries each choose-one combination, then walks the extras depth-first, dropping a branch as soon as
+   its ranges can't meet the limits or beat the best order so far.
+5. `explain.ts` describes the winner as changes from the standard order and names the limits it sits against.
+
+`bruteForce.ts` is the test oracle: it tries every order with the ordinary calculator. Property tests check the two
+agree on hundreds of random menus.
 
 ## Ingestion
 
