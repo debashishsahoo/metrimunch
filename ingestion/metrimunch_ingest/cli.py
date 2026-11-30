@@ -3,6 +3,7 @@
     python -m metrimunch_ingest run gyg-nutrition-guide --file downloads/guide.pdf --url https://...
     python -m metrimunch_ingest import-prices prices/gyg-melbourne.csv
     python -m metrimunch_ingest sources
+    python -m metrimunch_ingest sync --summary sync-summary.json
 
 The database is taken from METRIMUNCH_DATABASE_URL and never defaulted, so a
 run can't write to the wrong database by accident.
@@ -14,6 +15,7 @@ import argparse
 import logging
 import os
 import sys
+from datetime import UTC, datetime
 from pathlib import Path
 
 from metrimunch_ingest.adapters.base import MenuAdapter, NotThisSourceError
@@ -24,6 +26,7 @@ from metrimunch_ingest.load.runs import RunAlreadyActiveError, connect
 from metrimunch_ingest.pipeline import OlderThanCurrentError, run_menu_source
 from metrimunch_ingest.prices import import_price_csv
 from metrimunch_ingest.sources import SOURCES
+from metrimunch_ingest.sync import run_sync, write_summary
 
 MENU_ADAPTERS: dict[str, MenuAdapter] = {
     adapter.source.slug: adapter for adapter in (GygNutritionAdapter(), ZambreroNutritionAdapter())
@@ -54,6 +57,21 @@ def main(argv: list[str] | None = None) -> int:
     )
     prices.add_argument("file", type=Path)
 
+    sync = commands.add_parser(
+        "sync", help="Refresh every source that's due, or flag it for a manual refresh."
+    )
+    sync.add_argument("--source", help="Only this source (by slug).")
+    sync.add_argument(
+        "--force", action="store_true", help="With --source: treat it as due even if it isn't."
+    )
+    sync.add_argument(
+        "--trigger",
+        choices=["schedule", "manual"],
+        default="manual",
+        help="How this sync was started; the scheduled workflow passes 'schedule'.",
+    )
+    sync.add_argument("--summary", type=Path, help="Write a JSON summary here (used by CI).")
+
     commands.add_parser("sources", help="List registered sources and how each may be accessed.")
     commands.add_parser("issues", help="List data-quality issues waiting for review.")
 
@@ -73,6 +91,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "issues":
         print_open_issues(database_url)
         return 0
+
+    if args.command == "sync":
+        return run_sync_command(database_url, args)
 
     try:
         if args.command == "run":
@@ -106,6 +127,37 @@ def main(argv: list[str] | None = None) -> int:
         print(str(error), file=sys.stderr)
         return 3
     return 0
+
+
+def run_sync_command(database_url: str, args: argparse.Namespace) -> int:
+    if args.force and not args.source:
+        print("--force needs --source, so a forced run is always deliberate.", file=sys.stderr)
+        return 2
+    # GitHub sets these; locally the run is attributed to the CLI.
+    triggered_by = (
+        f"github-actions run {os.environ['GITHUB_RUN_ID']}"
+        if "GITHUB_RUN_ID" in os.environ
+        else "cli"
+    )
+    summary = run_sync(
+        database_url,
+        args.trigger,
+        triggered_by,
+        now=lambda: datetime.now(UTC),
+        only=args.source,
+        force=args.force,
+    )
+    if args.summary:
+        write_summary(summary, args.summary)
+    print(
+        f"{len(summary.due)} due: {len(summary.ran)} refreshed, "
+        f"{len(summary.manual)} need a manual download, {len(summary.failures)} failed."
+    )
+    for reminder in summary.manual:
+        print(f"  manual: {reminder.slug} ({reminder.reason})")
+    for failure in summary.failures:
+        print(f"  failed: {failure}", file=sys.stderr)
+    return 1 if summary.failures else 0
 
 
 def print_open_issues(database_url: str) -> None:
