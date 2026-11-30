@@ -116,7 +116,7 @@ See [docs/development.md](docs/development.md) for the full workflow.
 5. Optimiser: exact branch-and-bound, cross-restaurant results, completeness presets (done)
 6. Diary: guest diary, saved meals, targets, account sync (done)
 7. Data sync: scheduled refreshes, rate limits, logs, admin view (done)
-8. Coverage: supermarket products, beer and cider via Open Food Facts (done); Subway pending a manual download
+8. Coverage: Subway, plus supermarket products, beer and cider via Open Food Facts (done)
 9. PWA and polish
 10. Deployment and final review
 
@@ -126,6 +126,7 @@ See [docs/development.md](docs/development.md) for the full workflow.
 | ---------------------------------------------------------- | ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
 | Guzman y Gomez, nutrition guide current at 29 Oct 2026     | 76 menu items, 482 nutrition facts               | Fillings, sizes, spicy and swap changes, extras with portion weights                                             |
 | Zambrero, nutritional information correct as of 3 Nov 2026 | 15 menu items, 446 nutrition facts               | Per serve and per 100 g, by filling and size, excluding sauce                                                    |
+| Subway Australia, nutrition information May 2026           | 81 menu items, 1,209 nutrition facts             | Subs, wraps, salads, breakfast, sides; 37 sub and wrap sizes customisable from Subway's published parts          |
 | Open Food Facts, a curated list of 70 Australian barcodes  | 46 products in 10 categories (6 beers, 4 ciders) | Third-party data under the ODbL, credited on every page; 23 records refused for incomplete or contradictory data |
 | Restaurant prices                                          | None yet                                         | Both chains' terms prohibit automated collection; prices are entered by hand from a named store                  |
 

@@ -96,6 +96,28 @@ export METRIMUNCH_DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:54322/po
 The database URL is never defaulted, so a run can't write to the wrong database by accident. Downloaded PDFs go in
 `ingestion/downloads/`, which is gitignored.
 
+## Subway
+
+Subway publishes every signature item as built (6-inch sub, regular and large wrap, regular and large salad, mini
+subs, breakfast, sides) and every part separately: breads, wraps, proteins, cheeses, salad and sauces, at the amount
+used on a 6-inch sub, regular wrap or regular salad. The guide is printed twice, per serve and per 100 g.
+
+- **Reading it.** A row is any line ending in ten numbers; the name and the bracketed recipe around it (which can run
+  over several lines) are joined to it. Headings that carry a note on the same line are still recognised.
+- **Customising.** For the sizes the parts are measured on, changes are exact: swap a bread or wrap (the difference
+  between two published parts, `official_derived`), add a published part (`official`), or take one away
+  (`official_derived`). Large wraps and salads, and footlongs, aren't customisable: Subway doesn't publish their part
+  amounts, and its footlong figures are only "approximate" doubles, so footlongs aren't imported.
+- **The self-check.** Each recipe's parts must add up to Subway's own figure for the item within 3% of energy. Subs
+  and regular wraps do (a Chicken Strips sub's parts give 382.6 kcal against 382 published). Regular salads come out
+  about 4% low, because their salad portion is larger than the listed amounts, so salads are offered as published,
+  without changes, and each mismatch is raised for review.
+- **Known source quirks.** The guide prints Sweet Onion Sauce as 155 kJ and 38.6 kcal, 4% apart, which shows up as a
+  warning wherever that sauce is offered.
+
+When a guide stops listing an option, the option is marked discontinued rather than deleted, so its nutrition history
+and any prices recorded for it are kept. The app only shows active options.
+
 ## Open Food Facts
 
 Supermarket products and drinks come from [Open Food Facts](https://world.openfoodfacts.org), the first source whose
