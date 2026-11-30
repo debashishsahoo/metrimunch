@@ -5,7 +5,7 @@ import { brand } from '@/config/brand';
 
 export function TopBar() {
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-paper/90 pt-[env(safe-area-inset-top)] backdrop-blur lg:border-none lg:bg-transparent">
+    <header className="sticky top-0 z-30 border-b border-line bg-paper/90 pt-[env(safe-area-inset-top)] backdrop-blur lg:border-transparent">
       <div className="mx-auto flex h-14 max-w-5xl items-center gap-3 px-4 sm:px-6 lg:h-20 lg:px-10">
         <Link
           to="/"
