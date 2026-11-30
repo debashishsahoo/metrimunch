@@ -6,6 +6,8 @@ import { SiteFooter } from './SiteFooter';
 import { GuestDataMigration } from '@/diary/GuestDataMigration';
 import { CompareTray } from './CompareTray';
 import { NavigationProgress } from './NavigationProgress';
+import { OfflineBanner } from '@/app/pwa/OfflineBanner';
+import { UpdatePrompt } from '@/app/pwa/UpdatePrompt';
 
 /**
  * Phones get a top bar and a bottom tab bar within thumb reach. From the lg
@@ -23,6 +25,7 @@ export function AppLayout() {
       </a>
       <SideRail />
       <div className="flex min-h-dvh flex-col">
+        <OfflineBanner />
         <TopBar />
         <main
           id="main"
@@ -34,6 +37,7 @@ export function AppLayout() {
       </div>
       <CompareTray />
       <GuestDataMigration />
+      <UpdatePrompt />
       <BottomTabs />
       <ScrollRestoration />
     </div>

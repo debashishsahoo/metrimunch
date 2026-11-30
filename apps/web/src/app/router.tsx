@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react';
 import { createBrowserRouter, redirect } from 'react-router';
 import { AppLayout } from './layout/AppLayout';
+import { StartupScreen } from './layout/StartupScreen';
 import { HomePage } from '@/features/home/HomePage';
 
 /**
@@ -14,6 +15,7 @@ function page<M>(load: () => Promise<M>, pick: (module: M) => ComponentType) {
 export const router = createBrowserRouter([
   {
     Component: AppLayout,
+    HydrateFallback: StartupScreen,
     children: [
       { index: true, Component: HomePage },
       {

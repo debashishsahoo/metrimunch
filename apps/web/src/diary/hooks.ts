@@ -21,12 +21,21 @@ export function useDiaryStore(): DiaryStore | null {
 
 const RECENT_LIMIT = 40;
 
+/**
+ * The guest diary lives on the device, so it works with no connection. An
+ * account's diary waits while offline and sends its changes on reconnect.
+ */
+function networkModeFor(store: DiaryStore | null): 'always' | 'online' {
+  return store?.owner === 'guest' ? 'always' : 'online';
+}
+
 export function useDay(date: string) {
   const store = useDiaryStore();
   return useQuery({
     queryKey: ['diary', store?.owner, 'day', date],
     queryFn: () => (store ? store.entriesOn(date) : []),
     enabled: store !== null,
+    networkMode: networkModeFor(store),
   });
 }
 
@@ -36,6 +45,7 @@ export function useRecentEntries() {
     queryKey: ['diary', store?.owner, 'recent'],
     queryFn: () => (store ? store.recentEntries(RECENT_LIMIT) : []),
     enabled: store !== null,
+    networkMode: networkModeFor(store),
   });
 }
 
@@ -45,6 +55,7 @@ export function useCustomFoods() {
     queryKey: ['diary', store?.owner, 'custom-foods'],
     queryFn: () => (store ? store.customFoods() : []),
     enabled: store !== null,
+    networkMode: networkModeFor(store),
   });
 }
 
@@ -54,6 +65,7 @@ export function useSavedMeals() {
     queryKey: ['diary', store?.owner, 'saved-meals'],
     queryFn: () => (store ? store.savedMeals() : []),
     enabled: store !== null,
+    networkMode: networkModeFor(store),
   });
 }
 
@@ -63,6 +75,7 @@ export function useTargets() {
     queryKey: ['diary', store?.owner, 'targets'],
     queryFn: () => (store ? store.targets() : []),
     enabled: store !== null,
+    networkMode: networkModeFor(store),
   });
 }
 
@@ -80,6 +93,7 @@ export function useDiaryActions() {
       return run(store, value);
     },
     onSettled: refresh,
+    networkMode: networkModeFor(store),
   });
 
   return {

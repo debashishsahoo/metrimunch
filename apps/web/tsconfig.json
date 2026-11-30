@@ -3,10 +3,13 @@
   "compilerOptions": {
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "jsx": "react-jsx",
-    "types": ["vite/client", "@testing-library/jest-dom"],
+    // The Vite config imports pwa.config.ts by its full name, as Node needs; nothing here is emitted by tsc.
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "types": ["vite/client", "@testing-library/jest-dom", "vite-plugin-pwa/react"],
     "paths": {
       "@/*": ["./src/*"]
     }
   },
-  "include": ["src", "vite.config.ts"]
+  "include": ["src", "vite.config.ts", "pwa.config.ts"]
 }
