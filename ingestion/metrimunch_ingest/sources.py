@@ -1,0 +1,99 @@
+"""The registry of real data sources and the decision on how each may be accessed.
+
+Every source records the terms we read, when, and what they allow. That
+decision lives here in code review, not in someone's memory, and is copied
+into the `sources` table on every run so the app can show it.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import date
+from typing import Literal
+
+AccessMethod = Literal["api", "document_download", "html_scrape", "browser_automation", "manual"]
+SourceType = Literal[
+    "official_pdf",
+    "official_webpage",
+    "official_ordering",
+    "retailer_listing",
+    "manufacturer",
+    "licensed_database",
+    "community_database",
+    "manual_entry",
+]
+
+
+@dataclass(frozen=True)
+class SourceDefinition:
+    slug: str
+    name: str
+    source_type: SourceType
+    homepage_url: str
+    access_method: AccessMethod
+    access_allowed: bool
+    terms_url: str | None
+    terms_reviewed_on: date | None
+    access_notes: str
+    # The restaurant or retailer this source describes, if it describes one.
+    vendor: Vendor | None = None
+    refresh_interval_days: int = 30
+
+
+@dataclass(frozen=True)
+class Vendor:
+    slug: str
+    name: str
+    vendor_type: Literal["restaurant_chain", "supermarket", "liquor_retailer", "convenience"]
+    website: str
+
+
+GYG_NUTRITION = SourceDefinition(
+    slug="gyg-nutrition-guide",
+    name="Guzman y Gomez Allergen and Nutritional Guide (Australia)",
+    source_type="official_pdf",
+    homepage_url="https://www.guzmanygomez.com.au/nutrition/",
+    access_method="manual",
+    access_allowed=True,
+    terms_url="https://www.guzmanygomez.com.au/terms-conditions/",
+    terms_reviewed_on=date(2026, 11, 30),
+    access_notes=(
+        "Terms cl. 5.2(g) prohibit using software to scrape or extract information from the "
+        "website or app. The guide is therefore downloaded by hand from the nutrition page and "
+        "parsed locally; no automated requests are made to GYG. Prices are entered by hand."
+    ),
+    vendor=Vendor(
+        "guzman-y-gomez", "Guzman y Gomez", "restaurant_chain", "https://www.guzmanygomez.com.au"
+    ),
+)
+
+ZAMBRERO_NUTRITION = SourceDefinition(
+    slug="zambrero-nutrition-guide",
+    name="Zambrero Nutritional Information (Australia)",
+    source_type="official_pdf",
+    homepage_url="https://www.zambrero.com.au/allergens",
+    access_method="manual",
+    access_allowed=True,
+    terms_url="https://www.zambrero.com.au/legal-information#terms-conditions",
+    terms_reviewed_on=date(2026, 11, 30),
+    access_notes=(
+        "General terms cl. 8.4(e) do not authorise systematic downloading or scraping. The "
+        "nutrition PDF is downloaded by hand from the allergens page and parsed locally. "
+        "Cl. 9.2 invites requests for permission to reuse content."
+    ),
+    vendor=Vendor("zambrero", "Zambrero", "restaurant_chain", "https://www.zambrero.com.au"),
+)
+
+MANUAL_PRICES = SourceDefinition(
+    slug="manual-price-collection",
+    name="Prices recorded by hand",
+    source_type="manual_entry",
+    homepage_url="",
+    access_method="manual",
+    access_allowed=True,
+    terms_url=None,
+    terms_reviewed_on=None,
+    access_notes="Prices seen in a named store or on an official listing, entered via CSV with the date seen.",
+)
+
+SOURCES = {source.slug: source for source in (GYG_NUTRITION, ZAMBRERO_NUTRITION, MANUAL_PRICES)}
