@@ -49,3 +49,6 @@ test-results/
 # Local-only notes
 .claude/
 *.local.md
+
+# Python packaging
+*.egg-info/
