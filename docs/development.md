@@ -53,6 +53,26 @@ runs only on `supabase db reset` locally and is never applied to production.
 Magic-link emails are captured by Mailpit at http://127.0.0.1:54324. Google sign-in needs OAuth credentials and is
 disabled locally; it is configured on the hosted project.
 
+## Becoming an admin locally
+
+The admin page (`/admin`) and the data it shows are limited to accounts whose `app_metadata.role` is `admin`. Only the
+service role can set that, so it's done in the database. Sign in once, then:
+
+```bash
+psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -c "update auth.users set raw_app_meta_data = raw_app_meta_data || '{\"role\":\"admin\"}' where email = 'you@example.com'"
+```
+
+Sign out and in again so the new role is in your session.
+
+## Scheduled jobs
+
+| Workflow        | Runs              | Needs                                                                 |
+| --------------- | ----------------- | --------------------------------------------------------------------- |
+| `sync.yml`      | daily, or by hand | secret `METRIMUNCH_DATABASE_URL` (production connection string)       |
+| `keepalive.yml` | weekly            | variables `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` (both public) |
+
+Until those are set, both jobs log a notice and do nothing.
+
 ## Conventions
 
 - TypeScript `strict`, ESLint (typescript-eslint strict, type-checked), Prettier. CI fails on lint errors and

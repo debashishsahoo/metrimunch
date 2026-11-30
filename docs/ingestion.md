@@ -96,6 +96,19 @@ export METRIMUNCH_DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:54322/po
 The database URL is never defaulted, so a run can't write to the wrong database by accident. Downloaded PDFs go in
 `ingestion/downloads/`, which is gitignored.
 
+## Scheduled refresh
+
+`python -m metrimunch_ingest sync` works out which sources are due (their interval has passed, or an admin asked for a
+refresh) and deals with each according to its access decision in `sources.py`:
+
+- **Automated and allowed:** its collector runs, with retries for temporary failures and none for refusals.
+- **Manual:** nothing is fetched. A "manual refresh due" item goes into the review queue, and the GitHub workflow
+  opens an issue with the command to run. Running the ingest by hand closes both.
+
+Every check is recorded in `sync_checks`. `--summary file.json` writes what happened, for the workflow to act on.
+`--source <slug> --force` refreshes one source even if it isn't due. See
+[decision 0008](decisions/0008-scheduled-refresh-without-a-stored-github-token.md).
+
 ## Price sheets
 
 Start from `ingestion/templates/prices.csv`. One row per price seen:

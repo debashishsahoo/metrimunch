@@ -23,7 +23,7 @@
             └───────────────▲─────────────────────────────────┘
                             │ secret key (GitHub Actions secret only)
             ┌───────────────┴──────── GitHub Actions ─────────┐
-            │ CI on every PR; scheduled ingestion (Phase 7)   │
+            │ CI on every PR; daily refresh check; keep-alive │
             └─────────────────────────────────────────────────┘
 ```
 
@@ -31,15 +31,16 @@
 
 Each has a short decision record in [`decisions/`](decisions/).
 
-| Decision                                                                                    | Record                                                          |
-| ------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| Domain logic lives in a framework-free TypeScript package shared by the browser and scripts | [0001](decisions/0001-pure-core-package.md)                     |
-| No custom API server: Postgres, row-level security and a few views cover reads              | [0002](decisions/0002-no-api-server.md)                         |
-| Nutrition and prices attach to subjects through exclusive-arc foreign keys                  | [0003](decisions/0003-exclusive-arc-subjects.md)                |
-| Guests keep data locally and migrate it on sign-up, instead of using anonymous auth         | [0004](decisions/0004-local-first-guests.md)                    |
-| Sources whose terms prohibit scraping are collected by hand and parsed locally              | [0005](decisions/0005-manual-collection-where-terms-require.md) |
-| Customised totals start from the closest published build and never treat unknowns as zero   | [0006](decisions/0006-customised-totals.md)                     |
-| The optimiser is an exact branch-and-bound search that runs in a Web Worker                 | [0007](decisions/0007-exact-optimiser-in-the-browser.md)        |
+| Decision                                                                                    | Record                                                                    |
+| ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Domain logic lives in a framework-free TypeScript package shared by the browser and scripts | [0001](decisions/0001-pure-core-package.md)                               |
+| No custom API server: Postgres, row-level security and a few views cover reads              | [0002](decisions/0002-no-api-server.md)                                   |
+| Nutrition and prices attach to subjects through exclusive-arc foreign keys                  | [0003](decisions/0003-exclusive-arc-subjects.md)                          |
+| Guests keep data locally and migrate it on sign-up, instead of using anonymous auth         | [0004](decisions/0004-local-first-guests.md)                              |
+| Sources whose terms prohibit scraping are collected by hand and parsed locally              | [0005](decisions/0005-manual-collection-where-terms-require.md)           |
+| Customised totals start from the closest published build and never treat unknowns as zero   | [0006](decisions/0006-customised-totals.md)                               |
+| The optimiser is an exact branch-and-bound search that runs in a Web Worker                 | [0007](decisions/0007-exact-optimiser-in-the-browser.md)                  |
+| Scheduled refresh checks daily; admin requests are rows, so no GitHub token leaves GitHub   | [0008](decisions/0008-scheduled-refresh-without-a-stored-github-token.md) |
 
 ## Web app structure
 
