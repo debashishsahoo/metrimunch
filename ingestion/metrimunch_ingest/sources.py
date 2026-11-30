@@ -86,6 +86,23 @@ ZAMBRERO_NUTRITION = SourceDefinition(
     vendor=Vendor("zambrero", "Zambrero", "restaurant_chain", "https://www.zambrero.com.au"),
 )
 
+SUBWAY_NUTRITION = SourceDefinition(
+    slug="subway-nutrition-guide",
+    name="Subway Australia Nutrition Information",
+    source_type="official_pdf",
+    homepage_url="https://subway.com/en-au/menunutrition/nutrition",
+    access_method="manual",
+    access_allowed=True,
+    terms_url="https://www.subway.com/en-AU/legal/termsofuse",
+    terms_reviewed_on=date(2026, 11, 30),
+    access_notes=(
+        "Terms section 6 prohibits robots, scrapers and republishing content, and the guide's host "
+        "doesn't answer non-browser requests. The guide is therefore downloaded by hand from the "
+        "nutrition page and parsed locally; no automated requests are made to Subway."
+    ),
+    vendor=Vendor("subway", "Subway", "restaurant_chain", "https://subway.com/en-au"),
+)
+
 MANUAL_PRICES = SourceDefinition(
     slug="manual-price-collection",
     name="Prices recorded by hand",
@@ -120,5 +137,11 @@ OPEN_FOOD_FACTS = SourceDefinition(
 
 SOURCES = {
     source.slug: source
-    for source in (GYG_NUTRITION, ZAMBRERO_NUTRITION, MANUAL_PRICES, OPEN_FOOD_FACTS)
+    for source in (
+        GYG_NUTRITION,
+        ZAMBRERO_NUTRITION,
+        SUBWAY_NUTRITION,
+        MANUAL_PRICES,
+        OPEN_FOOD_FACTS,
+    )
 }

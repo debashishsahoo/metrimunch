@@ -21,6 +21,7 @@ from pathlib import Path
 from metrimunch_ingest.adapters.base import MenuAdapter, NotThisSourceError
 from metrimunch_ingest.adapters.gyg.adapter import GygNutritionAdapter
 from metrimunch_ingest.adapters.open_food_facts.client import OpenFoodFactsClient
+from metrimunch_ingest.adapters.subway.adapter import SubwayNutritionAdapter
 from metrimunch_ingest.adapters.zambrero.adapter import ZambreroNutritionAdapter
 from metrimunch_ingest.discovery import NoUsableDocumentError, select_latest
 from metrimunch_ingest.load.runs import RunAlreadyActiveError, connect
@@ -30,7 +31,8 @@ from metrimunch_ingest.sources import SOURCES
 from metrimunch_ingest.sync import run_sync, write_summary
 
 MENU_ADAPTERS: dict[str, MenuAdapter] = {
-    adapter.source.slug: adapter for adapter in (GygNutritionAdapter(), ZambreroNutritionAdapter())
+    adapter.source.slug: adapter
+    for adapter in (GygNutritionAdapter(), ZambreroNutritionAdapter(), SubwayNutritionAdapter())
 }
 
 
