@@ -31,6 +31,8 @@ export interface AlcoholFacts {
 }
 
 export interface ProductDetail {
+  /** This pack's id, which is also its catalog entry id. */
+  variantId: string;
   name: string;
   brandName: string;
   categoryName: string | null;
@@ -157,6 +159,7 @@ async function fetchProduct(slug: string): Promise<ProductDetail | null> {
     : null;
 
   return {
+    variantId: variant.id,
     name: product.flavour ? `${product.name} ${product.flavour}` : product.name,
     brandName: product.brand.name,
     categoryName: product.category?.name ?? null,

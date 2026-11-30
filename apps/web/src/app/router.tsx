@@ -7,6 +7,7 @@ import { DiaryPage } from '@/features/diary/DiaryPage';
 import { YouPage } from '@/features/account/YouPage';
 import { MenuItemPage } from '@/features/menu-item/MenuItemPage';
 import { ProductPage } from '@/features/product/ProductPage';
+import { ComparePage } from '@/features/compare/ComparePage';
 import { SignInPage } from '@/features/auth/SignInPage';
 import { AuthCallbackPage } from '@/features/auth/AuthCallbackPage';
 import { DataSourcesPage } from '@/features/about/DataSourcesPage';
@@ -23,6 +24,7 @@ export const router = createBrowserRouter([
       { path: 'you', Component: YouPage },
       { path: 'menu/:vendorSlug/:itemSlug', Component: MenuItemPage },
       { path: 'product/:slug', Component: ProductPage },
+      { path: 'compare', Component: ComparePage },
       // Search lives on the Explore page; keep old links working.
       { path: 'search', loader: () => redirect('/explore?focus=search') },
       { path: 'sign-in', Component: SignInPage },
