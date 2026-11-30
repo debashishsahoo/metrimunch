@@ -1,5 +1,6 @@
 import { emptyNutrients, type Nutrients } from '@metrimunch/core';
-import type { MenuItemDetail, MenuOptionDetail } from './api';
+import type { MenuOptionDetail } from '@/catalog/menu';
+import type { MenuItemDetail } from './api';
 
 /**
  * A small burrito bowl for tests: two fillings, one extra and one sauce with no

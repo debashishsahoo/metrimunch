@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { buildMenuModel } from './menuModel';
-import { bowlDetail } from './testFixtures';
+import { buildMenuModel } from './menu';
+import { bowlDetail } from '@/features/menu-item/testFixtures';
 
 const priceOf = (model: ReturnType<typeof buildMenuModel>, optionId: string) =>
   model.groups.flatMap((group) => group.options).find((option) => option.id === optionId)

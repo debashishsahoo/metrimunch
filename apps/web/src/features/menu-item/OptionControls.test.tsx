@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { defaultSelection } from '@metrimunch/core';
 import { describe, expect, it, vi } from 'vitest';
-import { buildMenuModel } from './menuModel';
+import { buildMenuModel } from '@/catalog/menu';
 import { OptionControls } from './OptionControls';
 import { bowlDetail } from './testFixtures';
 

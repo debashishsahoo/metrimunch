@@ -1,3 +1,4 @@
+import { fetchAllPages } from '@/lib/paging';
 import { supabase } from '@/lib/supabase';
 import type { SourceDocument } from '@/components/catalog/SourceCitation';
 import type { PriceChannel, VerificationStatus } from './types';
@@ -43,24 +44,58 @@ export interface PriceSighting {
 
 type PriceSubject = 'product_variant_id' | 'menu_item_variant_id' | 'modifier_option_id';
 
+const priceColumns =
+  'id, subject_id, price_cents, channel, is_promotion, promotion_label, first_seen_at, last_seen_at, verification_status, source_document_id, vendor:vendors!inner(name), location:vendor_locations(name)';
+
 /** Every recorded price period for the given subjects, newest first. */
 export async function fetchPriceHistory(
   subject: PriceSubject,
   ids: string[],
 ): Promise<Map<string, PriceSighting[]>> {
   if (ids.length === 0) return new Map();
-
   const { data, error } = await supabase
     .from('price_observations')
-    .select(
-      'id, subject_id, price_cents, channel, is_promotion, promotion_label, first_seen_at, last_seen_at, verification_status, source_document_id, vendor:vendors!inner(name), location:vendor_locations(name)',
-    )
+    .select(priceColumns)
     .in(subject, ids)
     .order('last_seen_at', { ascending: false });
   if (error) throw error;
+  return groupBySubject(data);
+}
 
+/** Every recorded price period for every subject of one kind, newest first. */
+export async function fetchAllPriceHistory(
+  subject: PriceSubject,
+): Promise<Map<string, PriceSighting[]>> {
+  const rows = await fetchAllPages((from, to) =>
+    supabase
+      .from('price_observations')
+      .select(priceColumns)
+      .not(subject, 'is', null)
+      .order('last_seen_at', { ascending: false })
+      .order('id')
+      .range(from, to),
+  );
+  return groupBySubject(rows);
+}
+
+interface PriceRow {
+  id: string;
+  subject_id: string | null;
+  price_cents: number;
+  channel: PriceChannel;
+  is_promotion: boolean;
+  promotion_label: string | null;
+  first_seen_at: string;
+  last_seen_at: string;
+  verification_status: VerificationStatus;
+  source_document_id: string;
+  vendor: { name: string };
+  location: { name: string } | null;
+}
+
+function groupBySubject(rows: PriceRow[]): Map<string, PriceSighting[]> {
   const bySubject = new Map<string, PriceSighting[]>();
-  for (const row of data) {
+  for (const row of rows) {
     if (!row.subject_id) continue;
     const sightings = bySubject.get(row.subject_id) ?? [];
     sightings.push({

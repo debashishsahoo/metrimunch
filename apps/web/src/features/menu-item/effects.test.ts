@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { effectOf } from './effects';
-import { buildMenuModel } from './menuModel';
+import { buildMenuModel } from '@/catalog/menu';
 import { bowlDetail } from './testFixtures';
 
 const model = buildMenuModel(bowlDetail(), 'city');
