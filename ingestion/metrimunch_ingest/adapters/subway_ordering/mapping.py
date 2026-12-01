@@ -81,6 +81,8 @@ def _option_price(product: Product, build: str, variant: Variant, option: Option
     extras = product.add_ons("Extra", build)
     if option.action == "remove":
         return 0  # Leaving something off never changes the price.
+    if option.group == "add-meat":
+        return extras.get("Smoky Bacon" if "bacon" in normalise(option.label) else "Pepperoni")
     if option.group == "extra-protein":
         if "bacon" in normalise(option.label):
             return extras.get("Smoky Bacon")
@@ -92,8 +94,10 @@ def _option_price(product: Product, build: str, variant: Variant, option: Option
         # Choosing a cheese is free; a second one is "Double Cheese".
         return extras.get("Double Cheese") if comes_with_cheese else 0
     if option.group == "salad":
-        if normalise(option.label) == "avocado":
-            return extras.get("Avocado")
+        # Avocado, beetroot and pineapple are paid extras; other salads are free.
+        paid = _named(extras, option.label)
+        if paid is not None:
+            return paid
         return 0 if _all_free(product.add_ons("Vegetable", build)) else None
     if option.group == "sauces":
         return 0 if _all_free(product.add_ons("Sauce", build)) else None
