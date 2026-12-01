@@ -29,6 +29,7 @@ from metrimunch_ingest.pipeline import OlderThanCurrentError, run_menu_source
 from metrimunch_ingest.prices import import_price_csv
 from metrimunch_ingest.sources import SOURCES
 from metrimunch_ingest.sync import run_sync, write_summary
+from metrimunch_ingest.withdraw import UnknownSourceError, withdraw_source
 
 MENU_ADAPTERS: dict[str, MenuAdapter] = {
     adapter.source.slug: adapter
@@ -81,6 +82,13 @@ def main(argv: list[str] | None = None) -> int:
     )
     candidates.add_argument("category", help="An Open Food Facts category, e.g. yogurts or beers.")
 
+    withdraw = commands.add_parser(
+        "withdraw",
+        help="Take a source's data out of the app (kept for history) and pause its schedule.",
+    )
+    withdraw.add_argument("source", help="The source's slug, e.g. subway-nutrition-guide.")
+    withdraw.add_argument("--reason", required=True, help="Why, recorded on the schedule.")
+
     commands.add_parser("sources", help="List registered sources and how each may be accessed.")
     commands.add_parser("issues", help="List data-quality issues waiting for review.")
 
@@ -107,6 +115,20 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "sync":
         return run_sync_command(database_url, args)
+
+    if args.command == "withdraw":
+        try:
+            withdrawal = withdraw_source(
+                database_url, args.source, args.reason, datetime.now(UTC).date()
+            )
+        except UnknownSourceError as unknown:
+            print(str(unknown), file=sys.stderr)
+            return 2
+        print(
+            f"Withdrawn: {withdrawal.menu_items} menu items and {withdrawal.products} products hidden; "
+            "schedule paused. Run the ingest again by hand to restore."
+        )
+        return 0
 
     try:
         if args.command == "run":

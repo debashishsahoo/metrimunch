@@ -28,6 +28,7 @@ from metrimunch_ingest.models import (
 )
 from metrimunch_ingest.pipeline import OlderThanCurrentError, run_menu_source
 from metrimunch_ingest.sources import SourceDefinition, Vendor
+from metrimunch_ingest.withdraw import withdraw_source
 
 pytestmark = pytest.mark.database
 
@@ -237,6 +238,29 @@ def test_options_a_new_guide_drops_are_discontinued_not_deleted(
         ("mild", "active"),
         ("spicy", "discontinued"),
     ]
+
+
+def test_withdrawing_a_source_hides_its_items_and_pauses_its_schedule(
+    database_url: str, db: Conn, adapter: FakeAdapter
+) -> None:
+    run(database_url, adapter)
+    result = withdraw_source(
+        database_url, adapter.source.slug, "Asked to remove it", date(2026, 12, 1)
+    )
+    assert result.menu_items == 1
+    row = db.execute(
+        """select i.status, ss.enabled, ss.notes from public.menu_items i
+           join public.vendors v on v.id = i.vendor_id
+           join public.sources s on s.vendor_id = v.id
+           join public.sync_schedules ss on ss.source_id = s.id
+           where s.slug = %s""",
+        (adapter.source.slug,),
+    ).fetchone()
+    assert row is not None
+    assert (row["status"], row["enabled"]) == ("discontinued", False)
+    assert "Asked to remove it" in str(row["notes"])
+    # Nothing is deleted: the figures are still there for audit.
+    assert current_protein(db, adapter.source.slug) == [43.8]
 
 
 def test_a_bad_build_is_withheld_and_logged_for_review(
