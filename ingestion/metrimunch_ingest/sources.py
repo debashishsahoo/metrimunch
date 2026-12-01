@@ -67,6 +67,9 @@ GYG_NUTRITION = SourceDefinition(
     vendor=Vendor(
         "guzman-y-gomez", "Guzman y Gomez", "restaurant_chain", "https://www.guzmanygomez.com.au"
     ),
+    attribution=(
+        "Nutrition figures from Guzman y Gomez's published Allergen and Nutritional Guide. MetriMunch isn't affiliated with or endorsed by Guzman y Gomez."
+    ),
 )
 
 ZAMBRERO_NUTRITION = SourceDefinition(
@@ -84,6 +87,9 @@ ZAMBRERO_NUTRITION = SourceDefinition(
         "Cl. 9.2 invites requests for permission to reuse content."
     ),
     vendor=Vendor("zambrero", "Zambrero", "restaurant_chain", "https://www.zambrero.com.au"),
+    attribution=(
+        "Nutrition figures from Zambrero's published Nutritional Information. MetriMunch isn't affiliated with or endorsed by Zambrero."
+    ),
 )
 
 SUBWAY_NUTRITION = SourceDefinition(
@@ -101,6 +107,9 @@ SUBWAY_NUTRITION = SourceDefinition(
         "nutrition page and parsed locally; no automated requests are made to Subway."
     ),
     vendor=Vendor("subway", "Subway", "restaurant_chain", "https://subway.com/en-au"),
+    attribution=(
+        "Nutrition figures from Subway Australia's published Nutrition Information. MetriMunch isn't affiliated with or endorsed by Subway."
+    ),
 )
 
 MANUAL_PRICES = SourceDefinition(

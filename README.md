@@ -118,7 +118,7 @@ See [docs/development.md](docs/development.md) for the full workflow.
 7. Data sync: scheduled refreshes, rate limits, logs, admin view (done)
 8. Coverage: Subway, plus supermarket products, beer and cider via Open Food Facts (done)
 9. PWA and polish: installable, offline, pages load on demand, accessibility checked (done)
-10. Deployment and final review
+10. Deployment and final review: security review, headers, runbook (see [docs/deployment.md](docs/deployment.md))
 
 ## Data coverage
 

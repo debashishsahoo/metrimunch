@@ -41,6 +41,7 @@ Each has a short decision record in [`decisions/`](decisions/).
 | Customised totals start from the closest published build and never treat unknowns as zero   | [0006](decisions/0006-customised-totals.md)                               |
 | The optimiser is an exact branch-and-bound search that runs in a Web Worker                 | [0007](decisions/0007-exact-optimiser-in-the-browser.md)                  |
 | Scheduled refresh checks daily; admin requests are rows, so no GitHub token leaves GitHub   | [0008](decisions/0008-scheduled-refresh-without-a-stored-github-token.md) |
+| Chain figures are published with credit, and withdrawn the same day if a chain asks         | [0009](decisions/0009-publish-chain-figures-with-credit.md)               |
 
 ## Web app structure
 
