@@ -67,6 +67,11 @@ def main(argv: list[str] | None = None) -> int:
     run.add_argument(
         "--force", action="store_true", help="Re-run even if this exact file was ingested."
     )
+    run.add_argument(
+        "--ordering",
+        type=Path,
+        help="GYG only: an ordering-site snapshot, to add the changes it offers (leave out, extra serve, add).",
+    )
 
     prices = commands.add_parser(
         "import-prices", help="Import manually collected prices from a CSV."
@@ -172,6 +177,11 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.command == "run":
             adapter = MENU_ADAPTERS[args.source]
+            if args.ordering is not None:
+                if not isinstance(adapter, GygNutritionAdapter):
+                    print("--ordering is only for gyg-nutrition-guide.", file=sys.stderr)
+                    return 2
+                adapter = GygNutritionAdapter(ordering=args.ordering)
             selection = select_latest(adapter, args.file)
             for warning in selection.warnings:
                 print(f"warning: {warning}", file=sys.stderr)

@@ -25,7 +25,7 @@ from metrimunch_ingest.adapters.gyg_ordering.snapshot import (
     Modifier,
     Product,
 )
-from metrimunch_ingest.ordering import Mapping, PricedSubject, Variant, cents
+from metrimunch_ingest.ordering import Mapping, Option, PricedSubject, Variant, cents
 
 
 @dataclass(frozen=True)
@@ -148,6 +148,7 @@ ALIASES = {
     "queso (spicy)": "queso",
     "swap white rice for brown rice": "swap rice for brown rice",
     "crispy chicken tender (1)": "1 x chicken tender",
+    "swap white rice for cos lettuce": "swap rice for cos lettuce",
 }
 
 
@@ -197,6 +198,31 @@ def _modifiers_by_name(category: Category, base: Product) -> dict[str, Modifier]
     return {**{name: m for name, m in found.items() if name not in ambiguous}, **on_base}
 
 
+def _choice_options(variant: Variant) -> dict[str, list[Option]]:
+    return {group: [o for o in variant.options if o.group == group] for group in CHOICE_TAGS}
+
+
+def standard_build(
+    snapshot: MenuSnapshot, variant: Variant
+) -> tuple[Category, Product, dict[str, str]] | str:
+    """The ordering-site product for this size's standard build, or why there isn't one."""
+    placement = PLACEMENTS.get(variant.item, {}).get(variant.size)
+    if placement is None or placement.category is None:
+        return "not on the ordering menu"
+    category = snapshot.category(placement.category)
+    if category is None:
+        return f"'{placement.category}' not on this store's menu"
+    standard = dict(placement.fixed)
+    for group, options in _choice_options(variant).items():
+        default = next((o for o in options if o.is_default), None)
+        if default is not None:
+            standard[CHOICE_TAGS[group]] = default.label
+    base, reason = _price_for(category, standard)
+    if base is None or base.price is None:
+        return reason
+    return category, base, standard
+
+
 def map_variant(snapshot: MenuSnapshot, variant: Variant) -> Mapping:
     result = Mapping()
     label = f"{variant.item}/{variant.size}"
@@ -215,30 +241,19 @@ def map_variant(snapshot: MenuSnapshot, variant: Variant) -> Mapping:
         )
         return result
 
-    assert placement.category is not None
-    category = snapshot.category(placement.category)
-    if category is None:
-        result.unmatched.append(f"{label}: '{placement.category}' not on this store's menu")
+    found = standard_build(snapshot, variant)
+    if isinstance(found, str):
+        result.unmatched.append(f"{label}: {found}")
         return result
-
-    choices = {group: [o for o in variant.options if o.group == group] for group in CHOICE_TAGS}
-    standard = dict(placement.fixed)
-    for group, options in choices.items():
-        default = next((o for o in options if o.is_default), None)
-        if default is not None:
-            standard[CHOICE_TAGS[group]] = default.label
-
-    base, reason = _price_for(category, standard)
-    if base is None or base.price is None:
-        result.unmatched.append(f"{label}: {reason}")
-        return result
+    category, base, standard = found
+    assert base.price is not None
     result.prices.append(
         PricedSubject(
             "menu_item_variant", label, cents(base.price), f"{category.name}: {base.name}"
         )
     )
 
-    for group, options in choices.items():
+    for group, options in _choice_options(variant).items():
         for option in options:
             if option.is_default:
                 continue
@@ -261,6 +276,10 @@ def map_variant(snapshot: MenuSnapshot, variant: Variant) -> Mapping:
         if option.group in CHOICE_TAGS:
             continue
         path = f"{label}/{option.group}/{option.slug}"
+        if option.action == "remove":
+            # Leaving something out is free on the ordering site.
+            result.prices.append(PricedSubject("modifier_option", path, 0, option.label))
+            continue
         wanted = normalise(option.label)
         if option.action == "add":
             wanted = re.sub(r"^extra ", "", wanted)

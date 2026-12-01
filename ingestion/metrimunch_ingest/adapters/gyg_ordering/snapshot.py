@@ -20,7 +20,9 @@ class Product(_Model):
     id: int
     name: str
     price: float | None
-    # Add-ons offered on this product, by modifier id.
+    # What can be changed on this product, by modifier id: taken out, doubled, or added.
+    remove_modifier: list[int] = Field(default_factory=list, alias="removeModifier")
+    extra_modifier: list[int] = Field(default_factory=list, alias="extraModifier")
     add_filling: list[int] = Field(default_factory=list, alias="addFilling")
     add_modifier: list[int] = Field(default_factory=list, alias="addModifier")
 
@@ -29,6 +31,8 @@ class Modifier(_Model):
     id: int
     name: str
     price: float | None
+    # Energy of the portion used in this category's items, as the menu shows it.
+    kj: float | None = Field(default=None, alias="kJ")
 
 
 class Category(_Model):
@@ -37,6 +41,9 @@ class Category(_Model):
     modifiers: list[Modifier]
     # "Filling:Grilled Chicken;Spice Level:Mild;" -> product id
     tag_mapper: dict[str, int] = Field(default_factory=dict, alias="tagMapper")
+
+    def modifier(self, modifier_id: int) -> Modifier | None:
+        return next((m for m in self.modifiers if m.id == modifier_id), None)
 
     def product_tags(self) -> dict[int, dict[str, str]]:
         """Each product's choices, e.g. {161: {"Filling": "Grilled Chicken", "Spice Level": "Mild"}}."""

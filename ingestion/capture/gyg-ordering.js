@@ -17,7 +17,9 @@
     id: p.id,
     name: p.name,
     price: p.price,
+    defaultModifier: p.defaultModifier ?? [],
     addFilling: p.addFilling ?? [],
+    extraFilling: p.extraFilling ?? [],
     addModifier: p.addModifier ?? [],
     extraModifier: p.extraModifier ?? [],
     removeModifier: p.removeModifier ?? [],
@@ -33,6 +35,8 @@
         id: m.id,
         name: m.name,
         price: m.price,
+        // Energy of the portion used in this item, in kJ, as the menu shows it.
+        kJ: m.nutritionalInfo ? Number(m.nutritionalInfo) : null,
       })),
       tagMapper: category.categoryTagMapper ?? {},
     })),
