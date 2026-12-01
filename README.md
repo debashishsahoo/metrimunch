@@ -36,7 +36,7 @@ find, for example, the cheapest way to get 40 g of protein under 700 kcal at a b
 | Side-by-side comparison per serve, per 100 g or ml, or per dollar          | Built               |
 | Nutrition for any amount (serves, grams or millilitres)                    | Built               |
 | Value metrics (protein per dollar, cost per 10 g protein, price per 100 g) | Built               |
-| Meal-combination optimiser (constrained branch-and-bound)                  | Phase 5             |
+| Meal optimiser: exact branch-and-bound across every restaurant             | Built               |
 | Daily food diary, guest mode and account sync                              | Phase 6             |
 | Scheduled, admin-controlled data refresh                                   | Phase 7             |
 | Installable PWA with offline support                                       | Phase 9             |
@@ -56,7 +56,7 @@ find, for example, the cheapest way to get 40 g of protein under 700 kcal at a b
 
 ```
 apps/web          React PWA: UI only, talks to Supabase with the publishable key
-packages/core     Units, nutrition maths, value metrics and (later) the optimiser
+packages/core     Units, nutrition maths, value metrics, the meal calculator and the optimiser
 supabase/         Migrations, row-level security policies, pgTAP tests, sample seed
 ingestion/        Python pipeline: parse official documents, validate, stage, promote
 docs/             Architecture, database, development and decision records
@@ -112,8 +112,8 @@ See [docs/development.md](docs/development.md) for the full workflow.
 1. Foundation: workspace, design system, schema, RLS, auth, CI (done)
 2. Core UI: explore, search, filters, detail pages (done)
 3. Data ingestion: Python pipeline, official PDF adapters, validation and review (done)
-4. Calculations: customisation, modifier pricing, comparisons
-5. Optimiser: constrained branch-and-bound, cross-restaurant comparison, caching
+4. Calculations: customisation, modifier pricing, comparisons (done)
+5. Optimiser: exact branch-and-bound, cross-restaurant results, completeness presets (done)
 6. Diary: guest diary, saved meals, targets, account sync
 7. Data sync: scheduled refreshes, rate limits, logs, admin view
 8. Coverage: more restaurants, supermarket products, beer and cider

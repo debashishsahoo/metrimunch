@@ -23,7 +23,8 @@ import { formatCents, formatNumber } from '@/lib/format';
 import { AccuracyNote } from './AccuracyNote';
 import { useMenuItem, type MenuItemDetail } from './api';
 import { CalculationTrace } from './CalculationTrace';
-import { buildMenuModel } from './menuModel';
+import { buildMenuModel } from '@/catalog/menu';
+import { orderFromParam } from '@/catalog/order';
 import { OptionControls } from './OptionControls';
 
 export function MenuItemPage() {
@@ -47,10 +48,13 @@ export function MenuItemPage() {
 }
 
 function MenuItemView({ detail }: { detail: MenuItemDetail }) {
-  const [, setParams] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const [placeKey, setPlaceKey] = useState(detail.places[0]?.key ?? null);
   const model = useMemo(() => buildMenuModel(detail, placeKey), [detail, placeKey]);
-  const [selection, setSelection] = useState<Selection>(() => defaultSelection(model));
+  // An order shared from the optimiser opens as it was found; anything invalid falls back to standard.
+  const [selection, setSelection] = useState<Selection>(
+    () => orderFromParam(model, params.get('order')) ?? defaultSelection(model),
+  );
   const meal = useMemo(() => calculateMeal(model, selection), [model, selection]);
   const standard = useMemo(() => calculateMeal(model, defaultSelection(model)), [model]);
   const isCustomised = !sameSelection(selection, defaultSelection(model));

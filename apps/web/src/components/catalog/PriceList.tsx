@@ -1,4 +1,4 @@
-import { channelLabels, type PriceSighting } from '@/catalog/provenance';
+import { channelLabels, type PriceSighting } from '@/catalog/prices';
 import { formatCents, formatDate } from '@/lib/format';
 import { TrustNote } from './TrustNote';
 

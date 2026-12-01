@@ -1,7 +1,5 @@
-import { describe, expect, it, vi } from 'vitest';
-import { currentSightings, type PriceSighting } from './provenance';
-
-vi.mock('@/lib/supabase', () => ({ supabase: {} }));
+import { describe, expect, it } from 'vitest';
+import { currentSightings, type PriceSighting } from './prices';
 
 const sighting = (overrides: Partial<PriceSighting>): PriceSighting => ({
   id: 'a',

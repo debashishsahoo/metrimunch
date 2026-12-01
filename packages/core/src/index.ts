@@ -10,3 +10,7 @@ export * from './customisation/selection';
 export * from './customisation/calculate';
 export * from './nutrition/amount';
 export * from './comparison/basis';
+export * from './optimiser/request';
+export * from './optimiser/objectives';
+export * from './optimiser/explain';
+export * from './optimiser/search';

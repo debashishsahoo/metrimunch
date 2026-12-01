@@ -1,45 +1,22 @@
 import { useQuery } from '@tanstack/react-query';
-import { servingToPer100, type Anchor, type Nutrients, type OptionRule } from '@metrimunch/core';
-import { nutrientColumnList, toNutrients } from '@/catalog/nutrition';
+import { servingToPer100, type Nutrients } from '@metrimunch/core';
 import {
-  channelLabels,
-  currentSightings,
-  fetchPriceHistory,
-  fetchSourceDocuments,
-  type PriceSighting,
-} from '@/catalog/provenance';
+  menuConfigurationsSelect,
+  menuGroupsSelect,
+  toAnchors,
+  toMenuGroups,
+  toPlaces,
+  toRules,
+  type MenuStructure,
+} from '@/catalog/menu';
+import { nutrientColumnList, toNutrients } from '@/catalog/nutrition';
+import { currentSightings, type PriceSighting } from '@/catalog/prices';
+import { fetchPriceHistory, fetchSourceDocuments } from '@/catalog/provenance';
 import type { VerificationStatus } from '@/catalog/types';
 import type { SourceDocument } from '@/components/catalog/SourceCitation';
 import { supabase } from '@/lib/supabase';
 
-export interface MenuOptionDetail {
-  id: string;
-  label: string;
-  action: 'select' | 'add' | 'remove' | 'swap';
-  isDefault: boolean;
-  maxQuantity: number;
-  delta: Nutrients | null;
-  deltaStatus: VerificationStatus | null;
-  /** Price by place key; a place missing here means no price was recorded there. */
-  pricesByPlace: Record<string, number>;
-}
-
-export interface MenuGroupDetail {
-  id: string;
-  name: string;
-  minSelect: number;
-  maxSelect: number | null;
-  options: MenuOptionDetail[];
-}
-
-/** A store and ordering channel with a recorded price for this size. */
-export interface Place {
-  key: string;
-  label: string;
-  basePriceCents: number;
-}
-
-export interface MenuItemDetail {
+export interface MenuItemDetail extends MenuStructure {
   /** The selected size's id; it's also the catalog entry id when this is the default size. */
   variantId: string;
   isDefaultSize: boolean;
@@ -53,10 +30,6 @@ export interface MenuItemDetail {
   selectedSize: string;
   standardBuildLabel: string | null;
   components: { name: string; portion: string | null }[];
-  groups: MenuGroupDetail[];
-  anchors: Anchor[];
-  rules: OptionRule[];
-  places: Place[];
   perServing: Nutrients | null;
   per100g: Nutrients | null;
   servingGrams: number | null;
@@ -73,16 +46,9 @@ const itemSelect = `
   variants:menu_item_variants(
     id, slug, size_label, is_default,
     components:variant_components(portion_quantity, portion_unit, component:components!inner(name)),
-    groups:modifier_groups(id, name, min_select, max_select, sort_order,
-      options:modifier_options(id, label, action, is_default, max_quantity, sort_order)),
-    configurations:menu_configurations(id, label, is_standard,
-      options:menu_configuration_options(option_id))
+    ${menuGroupsSelect},
+    ${menuConfigurationsSelect}
   )`;
-
-/** A store and channel identify where a price applies. */
-export function placeKey(sighting: PriceSighting): string {
-  return `${sighting.vendorName}|${sighting.locationName ?? ''}|${sighting.channel}`;
-}
 
 async function fetchMenuItem(
   vendorSlug: string,
@@ -148,62 +114,11 @@ async function fetchMenuItem(
   const perServing = anchorRow ? toNutrients(anchorRow) : null;
   const servingGrams = anchorRow?.serving_unit === 'g' ? anchorRow.serving_quantity : null;
 
-  const anchors: Anchor[] = variant.configurations.flatMap((configuration) => {
-    const row = buildNutrition.data.find(
-      (candidate) =>
-        candidate.menu_configuration_id === configuration.id && candidate.basis === 'per_serving',
-    );
-    if (!row?.verification_status) return [];
-    return [
-      {
-        id: configuration.id,
-        label: configuration.label,
-        optionIds: configuration.options.map((option) => option.option_id),
-        nutrients: toNutrients(row),
-        status: row.verification_status,
-        isStandard: configuration.is_standard,
-      },
-    ];
-  });
-
-  const deltas = new Map(optionNutrition.data.map((row) => [row.modifier_option_id, row]));
-  const groups: MenuGroupDetail[] = [...variant.groups]
-    .sort((a, b) => a.sort_order - b.sort_order)
-    .map((group) => ({
-      id: group.id,
-      name: group.name,
-      minSelect: group.min_select,
-      maxSelect: group.max_select,
-      options: [...group.options]
-        .sort((a, b) => a.sort_order - b.sort_order)
-        .map((option) => {
-          const delta = deltas.get(option.id);
-          return {
-            id: option.id,
-            label: option.label,
-            action: option.action,
-            isDefault: option.is_default,
-            maxQuantity: option.max_quantity,
-            delta: delta ? toNutrients(delta) : null,
-            deltaStatus: delta?.verification_status ?? null,
-            pricesByPlace: Object.fromEntries(
-              currentSightings(optionPrices.get(option.id) ?? []).map((s) => [
-                placeKey(s),
-                s.priceCents,
-              ]),
-            ),
-          };
-        }),
-    }));
+  const anchors = toAnchors(variant.configurations, buildNutrition.data);
+  const groups = toMenuGroups(variant.groups, optionNutrition.data, optionPrices);
 
   const prices = currentSightings(variantPrices.get(variant.id) ?? []);
-  const places: Place[] = prices
-    .map((sighting) => ({
-      key: placeKey(sighting),
-      label: `${sighting.locationName ?? sighting.vendorName}, ${channelLabels[sighting.channel].toLowerCase()}`,
-      basePriceCents: sighting.priceCents,
-    }))
-    .sort((a, b) => a.basePriceCents - b.basePriceCents);
+  const places = toPlaces(prices);
 
   // Cite every document a customised total can draw on, not just the standard build's.
   const optionSightings = [...optionPrices.values()].flatMap((history) =>
@@ -239,11 +154,7 @@ async function fetchMenuItem(
     })),
     groups,
     anchors,
-    rules: rules.data.map((rule) => ({
-      optionId: rule.option_id,
-      otherOptionId: rule.other_option_id,
-      type: rule.rule_type,
-    })),
+    rules: toRules(rules.data),
     places,
     perServing,
     per100g: publishedPer100
