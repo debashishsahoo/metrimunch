@@ -6,6 +6,7 @@
    constraints and access policies together.
 2. `packages/core/src/`: the domain maths. Pure functions, each file with its own tests next to it.
 3. `apps/web/src/app/`: router, layout and providers, then `features/` for one folder per screen.
+   `catalog/` is the shared data layer that Explore and the detail pages build on.
 
 ## System overview
 
@@ -45,7 +46,9 @@ apps/web/src/
   features/<name>/  one folder per screen or capability; features don't import each other
   components/ui/    small shared primitives (Button, EmptyState, PageHeader)
   components/brand/ logo and wordmark
-  components/data/  shared data display (sample badge; trust badges later)
+  catalog/          shared browsing data layer: URL filters, catalog queries, price and source lookups
+  components/catalog/ cards, nutrition panel, price list, trust notes and citations used across pages
+  components/data/  sample-data badge
   config/brand.ts   name, tagline, disclaimer and core colours, kept in one place
   lib/              Supabase client, env validation, formatting, generated DB types
   styles/           Tailwind entry point and design tokens

@@ -1,9 +1,8 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { MealTicket } from './MealTicket';
-import type { FeaturedMeal } from './featuredMeal';
+import { MealTicket, type TicketFigures } from './MealTicket';
 
-const bowl: FeaturedMeal = {
+const bowl: TicketFigures = {
   itemName: 'Burrito Bowl',
   vendorName: 'Sample Burrito Bar',
   sizeLabel: 'Regular',
@@ -11,7 +10,6 @@ const bowl: FeaturedMeal = {
   energyKcal: 660,
   proteinG: 44,
   priceCents: 1690,
-  priceSeenAt: '2026-11-29T00:00:00Z',
 };
 
 describe('MealTicket', () => {

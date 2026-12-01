@@ -15,7 +15,7 @@ export function TopBar() {
           <Logo className="[&_span]:text-lg" />
         </Link>
         <Link
-          to="/search"
+          to="/explore?focus=search"
           className="ml-auto flex h-10 min-w-0 flex-1 items-center gap-2 rounded-chip border border-line bg-surface px-4 text-sm text-ink-muted transition-colors hover:border-ink-muted sm:max-w-sm lg:ml-0 lg:h-12 lg:max-w-lg lg:text-base"
         >
           <Search aria-hidden className="size-4 shrink-0 lg:size-5" />

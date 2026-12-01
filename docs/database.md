@@ -2,18 +2,19 @@
 
 Postgres 17 on Supabase. The schema is defined entirely in `supabase/migrations/`, one file per concern.
 
-| Migration                    | Concern                                                                                     |
-| ---------------------------- | ------------------------------------------------------------------------------------------- |
-| `…120000_foundations`        | `private` helper schema, `is_admin()`, shared enums                                         |
-| `…120100_organisations`      | `vendors`, `vendor_locations`, `brands`                                                     |
-| `…120200_provenance`         | `sources` (with access review), `source_documents`                                          |
-| `…120300_packaged_products`  | categories, products, variants, barcodes, alcohol attributes, generic foods                 |
-| `…120400_restaurant_menus`   | menu items, size variants, components, modifier groups and options, official configurations |
-| `…120500_nutrition`          | `nutrition_profiles`, micronutrients, `preferred_nutrition_profiles` view                   |
-| `…120600_pricing`            | `price_observations`, `current_prices` view, `record_price_observation()`                   |
-| `…120700_ingestion_and_sync` | ingestion runs and events, staging, data-quality issues, sync schedules                     |
-| `…120800_optimisation_cache` | cached optimiser results and invalidation triggers                                          |
-| `…120900_user_data`          | profiles, preferences, targets, custom foods, saved meals, diary, favourites                |
+| Migration                         | Concern                                                                                     |
+| --------------------------------- | ------------------------------------------------------------------------------------------- |
+| `…120000_foundations`             | `private` helper schema, `is_admin()`, shared enums                                         |
+| `…120100_organisations`           | `vendors`, `vendor_locations`, `brands`                                                     |
+| `…120200_provenance`              | `sources` (with access review), `source_documents`                                          |
+| `…120300_packaged_products`       | categories, products, variants, barcodes, alcohol attributes, generic foods                 |
+| `…120400_restaurant_menus`        | menu items, size variants, components, modifier groups and options, official configurations |
+| `…120500_nutrition`               | `nutrition_profiles`, micronutrients, `preferred_nutrition_profiles` view                   |
+| `…120600_pricing`                 | `price_observations`, `current_prices` view, `record_price_observation()`                   |
+| `…120700_ingestion_and_sync`      | ingestion runs and events, staging, data-quality issues, sync schedules                     |
+| `…120800_optimisation_cache`      | cached optimiser results and invalidation triggers                                          |
+| `…120900_user_data`               | profiles, preferences, targets, custom foods, saved meals, diary, favourites                |
+| `…20261130090000_catalog_entries` | `catalog_entries` and `catalog_facets` views for browsing and search                        |
 
 ## Relationships
 
@@ -72,8 +73,25 @@ served.
 **Diary snapshots.** Diary entries copy the nutrition and price at logging time, so past days don't change when the
 catalog is updated. Saved meals are templates and are recalculated from current data.
 
+## Browsing: `catalog_entries`
+
+Explore and search read one view that brings restaurant items (their default size and standard build) and
+packaged products (each pack) into a single shape: per-serving nutrition, the lowest current price, and value
+metrics (protein per dollar, kcal per dollar, cost per 10 g of protein, price per 100 g or ml, standard drinks).
+
+- Per-serving nutrition comes from a per-serving profile where one exists. Otherwise it is scaled from the
+  per-100 g/ml panel using the pack's serving size, and `nutrition_is_scaled` says so. Grams are never converted to
+  millilitres.
+- A missing input makes every value built on it `NULL`; filters and sorts put `NULL` last.
+- `catalog_facets` lists the restaurants and categories present, for filter menus.
+
+The view is computed on every request, which is fine at the current size (dozens of entries, well under a
+millisecond per row). If the catalog grows into the thousands, the plan is to make it a materialised view refreshed
+at the end of each ingestion run, with a trigram index on `search_text`.
+
 ## Tests
 
 `supabase/tests/*.test.sql` (pgTAP) cover: RLS enabled on every table, `security_invoker` on every view, no write
 grants for anonymous users, user isolation (including cross-user foreign keys), admin-only internals, nutrition
-sanity constraints, price history behaviour, and cache invalidation.
+sanity constraints, price history behaviour, cache invalidation, menu integrity, and the catalog view's arithmetic
+(checked against hand calculations).
