@@ -24,14 +24,18 @@ from metrimunch_ingest.adapters.gyg.adapter import GygNutritionAdapter
 from metrimunch_ingest.adapters.gyg_ordering.importer import import_gyg_ordering
 from metrimunch_ingest.adapters.open_food_facts.client import OpenFoodFactsClient
 from metrimunch_ingest.adapters.subway.adapter import SubwayNutritionAdapter
+from metrimunch_ingest.adapters.subway_ordering.importer import import_subway_ordering
 from metrimunch_ingest.adapters.zambrero.adapter import ZambreroNutritionAdapter
 from metrimunch_ingest.discovery import NoUsableDocumentError, select_latest
 from metrimunch_ingest.load.runs import RunAlreadyActiveError, connect
 from metrimunch_ingest.pipeline import OlderThanCurrentError, run_menu_source
 from metrimunch_ingest.prices import import_price_csv
-from metrimunch_ingest.sources import SOURCES
+from metrimunch_ingest.sources import MANUAL_PRICES, PRICE_SOURCE_TYPES, SOURCES
 from metrimunch_ingest.sync import run_sync, write_summary
 from metrimunch_ingest.withdraw import UnknownSourceError, withdraw_source
+
+# Chain -> importer for its ordering-site snapshots (captured with capture/<chain>-ordering.js).
+ORDERING_IMPORTS = {"gyg": import_gyg_ordering, "subway": import_subway_ordering}
 
 MENU_ADAPTERS: dict[str, MenuAdapter] = {
     adapter.source.slug: adapter
@@ -62,12 +66,20 @@ def main(argv: list[str] | None = None) -> int:
         "import-prices", help="Import manually collected prices from a CSV."
     )
     prices.add_argument("file", type=Path)
+    prices.add_argument(
+        "--source",
+        default=MANUAL_PRICES.slug,
+        choices=[
+            slug for slug, source in SOURCES.items() if source.source_type in PRICE_SOURCE_TYPES
+        ],
+        help="Where the prices were read (default: recorded by hand).",
+    )
 
     ordering = commands.add_parser(
         "import-ordering-prices",
         help="Import one store's prices from an ordering-site snapshot (see capture/).",
     )
-    ordering.add_argument("chain", choices=["gyg"])
+    ordering.add_argument("chain", choices=sorted(ORDERING_IMPORTS))
     ordering.add_argument("file", type=Path)
 
     sync = commands.add_parser(
@@ -126,13 +138,12 @@ def main(argv: list[str] | None = None) -> int:
         return run_sync_command(database_url, args)
 
     if args.command == "import-ordering-prices":
-        imported = import_gyg_ordering(database_url, args.file)
-        result = imported.recorded
+        result, mapping = ORDERING_IMPORTS[args.chain](database_url, args.file)
         print(
             f"{result.recorded} prices recorded, {len(result.errors)} rejected, "
-            f"{len(imported.mapping.unmatched)} not on the ordering menu"
+            f"{len(mapping.unmatched)} not on the ordering menu"
         )
-        for line in imported.mapping.unmatched:
+        for line in mapping.unmatched:
             print(f"  unmatched {line}")
         for error in result.errors:
             print(f"  {error}", file=sys.stderr)
@@ -170,7 +181,7 @@ def main(argv: list[str] | None = None) -> int:
                 f"{c.unchanged} unchanged; {summary.issues} issues for review (run {summary.run_id})"
             )
         else:
-            result = import_price_csv(database_url, args.file)
+            result = import_price_csv(database_url, args.file, SOURCES[args.source])
             print(f"{result.recorded} prices recorded, {len(result.errors)} rows rejected")
             for error in result.errors:
                 print(f"  {error}", file=sys.stderr)

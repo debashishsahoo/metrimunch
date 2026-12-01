@@ -73,9 +73,12 @@ def parse_price_rows(path: Path) -> tuple[list[tuple[int, PriceRow, dict[str, st
             except (KeyError, ValueError, ValidationError) as error:
                 errors.append(f"line {line_number}: {_short(error)}")
                 continue
-            if not 0 < row.price_cents <= MAX_PRICE_CENTS:
+            # An option can cost nothing extra; an item or product always costs something.
+            lowest = 0 if row.subject_kind == "modifier_option" else 1
+            if not lowest <= row.price_cents <= MAX_PRICE_CENTS:
                 errors.append(
-                    f"line {line_number}: price {row.price_cents / 100:.2f} is outside $0.01–$500"
+                    f"line {line_number}: price {row.price_cents / 100:.2f} is outside "
+                    f"${lowest / 100:.2f}–$500"
                 )
                 continue
             rows.append((line_number, row, raw))
@@ -97,7 +100,11 @@ def import_price_csv(
         Observation(f"line {line_number}", row, _location_from_csv(row, raw))
         for line_number, row, raw in rows
     ]
-    result = record_prices(database_url, source, document, observations, "manually_collected")
+    # Prices read off a chain's own ordering site are its official prices, however they were copied.
+    verification: Verification = (
+        "official" if source.source_type == "official_ordering" else "manually_collected"
+    )
+    result = record_prices(database_url, source, document, observations, verification)
     result.errors[:0] = parse_errors
     return result
 

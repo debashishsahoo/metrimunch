@@ -1,5 +1,6 @@
-from metrimunch_ingest.adapters.gyg_ordering.mapping import Option, Variant, map_variant
+from metrimunch_ingest.adapters.gyg_ordering.mapping import map_variant
 from metrimunch_ingest.adapters.gyg_ordering.snapshot import MenuSnapshot
+from metrimunch_ingest.ordering import Option, Variant
 
 
 def _snapshot() -> MenuSnapshot:

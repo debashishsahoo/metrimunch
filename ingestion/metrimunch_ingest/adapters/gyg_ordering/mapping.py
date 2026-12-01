@@ -17,8 +17,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
-from dataclasses import dataclass, field
-from typing import Literal
+from dataclasses import dataclass
 
 from metrimunch_ingest.adapters.gyg_ordering.snapshot import (
     Category,
@@ -26,26 +25,7 @@ from metrimunch_ingest.adapters.gyg_ordering.snapshot import (
     Modifier,
     Product,
 )
-
-SubjectKind = Literal["menu_item_variant", "modifier_option"]
-
-
-@dataclass(frozen=True)
-class Option:
-    group: str
-    slug: str
-    label: str
-    action: str
-    is_default: bool
-
-
-@dataclass(frozen=True)
-class Variant:
-    """One of our items at one size, with its active options."""
-
-    item: str
-    size: str
-    options: tuple[Option, ...] = ()
+from metrimunch_ingest.ordering import Mapping, PricedSubject, Variant, cents
 
 
 @dataclass(frozen=True)
@@ -56,20 +36,6 @@ class Placement:
     product: str | None = None
     # Choices the item always comes with, e.g. a side's size.
     fixed: tuple[tuple[str, str], ...] = ()
-
-
-@dataclass(frozen=True)
-class PricedSubject:
-    kind: SubjectKind
-    path: str
-    cents: int
-    found_as: str
-
-
-@dataclass
-class Mapping:
-    prices: list[PricedSubject] = field(default_factory=list)
-    unmatched: list[str] = field(default_factory=list)
 
 
 def _sized(regular: str, mini: str) -> dict[str, Placement]:
@@ -192,10 +158,6 @@ def normalise(text: str) -> str:
     return re.sub(r"\s+", " ", plain).strip()
 
 
-def _cents(dollars: float) -> int:
-    return round(dollars * 100)
-
-
 def _price_for(category: Category, wanted: dict[str, str]) -> tuple[Product | None, str]:
     """The product with these choices, if exactly one price fits. Returns it and a reason if not."""
     tags = category.product_tags()
@@ -249,7 +211,7 @@ def map_variant(snapshot: MenuSnapshot, variant: Variant) -> Mapping:
             result.unmatched.append(f"{label}: '{placement.product}' not on this store's menu")
             return result
         result.prices.append(
-            PricedSubject("menu_item_variant", label, _cents(product.price), product.name)
+            PricedSubject("menu_item_variant", label, cents(product.price), product.name)
         )
         return result
 
@@ -272,7 +234,7 @@ def map_variant(snapshot: MenuSnapshot, variant: Variant) -> Mapping:
         return result
     result.prices.append(
         PricedSubject(
-            "menu_item_variant", label, _cents(base.price), f"{category.name}: {base.name}"
+            "menu_item_variant", label, cents(base.price), f"{category.name}: {base.name}"
         )
     )
 
@@ -289,7 +251,7 @@ def map_variant(snapshot: MenuSnapshot, variant: Variant) -> Mapping:
                 PricedSubject(
                     "modifier_option",
                     path,
-                    _cents(product.price) - _cents(base.price),
+                    cents(product.price) - cents(base.price),
                     f"{category.name}: {product.name}",
                 )
             )
@@ -310,7 +272,7 @@ def map_variant(snapshot: MenuSnapshot, variant: Variant) -> Mapping:
             )
             continue
         result.prices.append(
-            PricedSubject("modifier_option", path, _cents(modifier.price), modifier.name)
+            PricedSubject("modifier_option", path, cents(modifier.price), modifier.name)
         )
     return result
 
@@ -318,7 +280,5 @@ def map_variant(snapshot: MenuSnapshot, variant: Variant) -> Mapping:
 def map_menu(snapshot: MenuSnapshot, variants: list[Variant]) -> Mapping:
     combined = Mapping()
     for variant in variants:
-        mapped = map_variant(snapshot, variant)
-        combined.prices.extend(mapped.prices)
-        combined.unmatched.extend(mapped.unmatched)
+        combined.extend(map_variant(snapshot, variant))
     return combined

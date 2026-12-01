@@ -167,13 +167,64 @@ GYG_ORDERING = SourceDefinition(
     ),
 )
 
+ZAMBRERO_ORDERING = SourceDefinition(
+    slug="zambrero-ordering-prices",
+    name="Zambrero online ordering (prices)",
+    source_type="official_ordering",
+    homepage_url="https://www.zambrero.com.au/order-online",
+    access_method="manual",
+    access_allowed=True,
+    terms_url="https://www.zambrero.com.au/terms-and-conditions",
+    terms_reviewed_on=date(2026, 12, 1),
+    access_notes=(
+        "Prices for one named store, read off the ordering site's menu in a browser and entered "
+        "as a price sheet; no sign-in, nothing ordered. Zambrero's terms restrict copying site "
+        "content; the project owner decided on 2026-12-01 to record store prices anyway for this "
+        "non-commercial project, credit Zambrero wherever they're shown, and withdraw them on "
+        "request (ADR 0010)."
+    ),
+    vendor=ZAMBRERO_NUTRITION.vendor,
+    attribution=(
+        "Prices from Zambrero's online ordering for the named store. MetriMunch isn't affiliated "
+        "with or endorsed by Zambrero."
+    ),
+)
+
+SUBWAY_ORDERING = SourceDefinition(
+    slug="subway-ordering-prices",
+    name="Subway online ordering (prices)",
+    source_type="official_ordering",
+    homepage_url="https://order.subway.com/en-au",
+    access_method="manual",
+    access_allowed=True,
+    terms_url="https://order.subway.com/en-au/tandcs",
+    terms_reviewed_on=date(2026, 12, 1),
+    access_notes=(
+        "Prices for one named store, read in a browser from the ordering site's menu and product "
+        "pages (capture/subway-ordering.js: one page at a time, a second apart); no sign-in, "
+        "nothing ordered. Subway's terms forbid automated access; the project owner decided on "
+        "2026-12-01 to collect store prices anyway for this non-commercial project, credit Subway "
+        "wherever they're shown, and withdraw them on request (ADR 0010)."
+    ),
+    vendor=SUBWAY_NUTRITION.vendor,
+    attribution=(
+        "Prices from Subway's online ordering for the named store. MetriMunch isn't affiliated "
+        "with or endorsed by Subway."
+    ),
+)
+
+# Source types whose documents are price sheets.
+PRICE_SOURCE_TYPES = {"official_ordering", "manual_entry"}
+
 SOURCES = {
     source.slug: source
     for source in (
         GYG_NUTRITION,
         GYG_ORDERING,
         ZAMBRERO_NUTRITION,
+        ZAMBRERO_ORDERING,
         SUBWAY_NUTRITION,
+        SUBWAY_ORDERING,
         MANUAL_PRICES,
         OPEN_FOOD_FACTS,
     )
