@@ -56,8 +56,8 @@ export function DataSourcesPage() {
       <Sources />
       <p className="mt-6 text-ink-muted">{brand.disclaimer}</p>
       <p className="mt-2 text-ink-muted">
-        Restaurant and retailer logos are their owners&rsquo; trademarks, taken from each one&rsquo;s
-        own website and shown only to identify them.
+        Restaurant and retailer logos are their owners&rsquo; trademarks, taken from each
+        one&rsquo;s own website and shown only to identify them.
       </p>
     </article>
   );
