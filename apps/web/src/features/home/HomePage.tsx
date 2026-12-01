@@ -1,7 +1,6 @@
 import { Link } from 'react-router';
 import { brand } from '@/config/brand';
-import { MealTicket } from '@/components/catalog/MealTicket';
-import { useFeaturedMeal } from './featuredMeal';
+import { RestaurantList } from '@/features/restaurants/RestaurantList';
 
 const quickQuestions = [
   { to: '/explore?kind=restaurant&maxPrice=1500&sort=protein', label: 'Most protein under $15' },
@@ -15,27 +14,28 @@ const quickQuestions = [
 
 export function HomePage() {
   return (
-    <div className="grid grid-cols-1 gap-8 *:min-w-0 lg:grid-cols-[1.1fr_1fr] lg:gap-x-14 lg:gap-y-0 lg:pt-6">
-      <section className="lg:col-start-1 lg:row-start-1 lg:self-end">
-        <h1 className="max-w-[14ch] text-[2.6rem] leading-[1.02] font-extrabold tracking-[-0.045em] sm:text-6xl">
+    <div className="space-y-8 lg:space-y-10 lg:pt-6">
+      <section className="max-w-3xl">
+        <h1 className="max-w-[16ch] text-[2.1rem] leading-[1.04] font-extrabold tracking-[-0.04em] sm:text-6xl">
           Know what you eat and what it costs.
         </h1>
-        <p className="mt-4 max-w-[46ch] text-lg text-ink-muted">{brand.description}</p>
+        <p className="mt-3 max-w-[46ch] text-ink-muted sm:mt-4 sm:text-lg">{brand.description}</p>
       </section>
 
-      <section
-        aria-label="Featured meal"
-        className="lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-center"
-      >
-        <FeaturedMeal />
+      <section aria-labelledby="eating-heading">
+        <h2 id="eating-heading" className="text-xl font-bold tracking-tight">
+          Where are you eating?
+        </h2>
+        <p className="mt-1 mb-4 text-ink-muted">
+          Pick a restaurant, choose an item, then change it to suit you and see the macros and price
+          as you go.
+        </p>
+        <RestaurantList headingLevel={3} />
       </section>
 
-      <section
-        aria-labelledby="questions-heading"
-        className="lg:col-start-1 lg:row-start-2 lg:self-start lg:pt-8"
-      >
+      <section aria-labelledby="questions-heading">
         <h2 id="questions-heading" className="text-sm font-semibold">
-          Try a question
+          Or try a question
         </h2>
         <ul className="-mx-4 mt-3 flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
           {quickQuestions.map(({ to, label }) => (
@@ -52,26 +52,4 @@ export function HomePage() {
       </section>
     </div>
   );
-}
-
-function FeaturedMeal() {
-  const featured = useFeaturedMeal();
-
-  if (featured.isPending) {
-    return (
-      <div
-        className="h-52 animate-pulse rounded-card bg-sunken"
-        role="status"
-        aria-label="Loading featured meal"
-      />
-    );
-  }
-  if (featured.isError) {
-    return (
-      <p role="alert" className="rounded-card border border-line bg-surface p-5 text-ink-muted">
-        The featured meal couldn’t load. Check your connection and refresh.
-      </p>
-    );
-  }
-  return featured.data ? <MealTicket meal={featured.data} /> : null;
 }

@@ -19,6 +19,20 @@ export const router = createBrowserRouter([
     children: [
       { index: true, Component: HomePage },
       {
+        path: 'restaurants',
+        lazy: page(
+          () => import('@/features/restaurants/RestaurantsPage'),
+          (m) => m.RestaurantsPage,
+        ),
+      },
+      {
+        path: 'restaurants/:vendorSlug',
+        lazy: page(
+          () => import('@/features/restaurants/RestaurantMenuPage'),
+          (m) => m.RestaurantMenuPage,
+        ),
+      },
+      {
         path: 'explore',
         lazy: page(
           () => import('@/features/explore/ExplorePage'),

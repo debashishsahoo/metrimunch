@@ -42,13 +42,20 @@ def promote_components(
 
 
 def promote_item(
-    conn: Connection, context: RunContext, item: MenuItem, component_ids: dict[str, str]
+    conn: Connection,
+    context: RunContext,
+    item: MenuItem,
+    component_ids: dict[str, str],
+    section_order: int = 0,
 ) -> None:
     assert context.vendor_id is not None
     category = conn.execute(
-        """insert into public.menu_categories (vendor_id, slug, name) values (%s, %s, %s)
-           on conflict (vendor_id, slug) do update set name = excluded.name returning id""",
-        (context.vendor_id, item.category_slug, item.category_name),
+        """insert into public.menu_categories (vendor_id, slug, name, sort_order)
+           values (%s, %s, %s, %s)
+           on conflict (vendor_id, slug) do update
+             set name = excluded.name, sort_order = excluded.sort_order
+           returning id""",
+        (context.vendor_id, item.category_slug, item.category_name, section_order),
     ).fetchone()
     assert category is not None
     row = conn.execute(
