@@ -225,10 +225,31 @@ def finish_run(
             context.run_id,
         ),
     )
-    if status == "succeeded":
+    if status in ("succeeded", "skipped_unchanged"):
+        # Either way the source was checked: the schedule moves on and any
+        # reminder or request for it is settled.
         conn.execute(
             """update public.sync_schedules
                set last_success_at = now(), next_run_at = now() + make_interval(days => interval_days)
                where source_id = %s""",
             (context.source_id,),
         )
+        settle_reminders(conn, context.source_id, f"Refreshed by run {context.run_id}.")
+
+
+def settle_reminders(
+    conn: psycopg.Connection[dict[str, object]], source_id: str, outcome: str
+) -> None:
+    """Closes the "manual refresh due" reminder and any pending request for a source."""
+    conn.execute(
+        """update public.data_quality_issues
+           set status = 'resolved', resolved_at = now(), resolution_note = %s
+           where issue_code = 'manual_refresh_due' and entity_table = 'sources'
+             and entity_id = %s and status = 'open'""",
+        (outcome, source_id),
+    )
+    conn.execute(
+        """update public.refresh_requests set status = 'handled', handled_at = now(), outcome = %s
+           where source_id = %s and status = 'pending'""",
+        (outcome, source_id),
+    )

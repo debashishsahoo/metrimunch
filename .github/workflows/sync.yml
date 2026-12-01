@@ -1,0 +1,106 @@
+# The scheduled data refresh.
+#
+# Checks once a day which sources are due. Each source still refreshes only
+# on its own interval (30 days by default, in sync_schedules); checking daily
+# is what lets a refresh requested from the admin page happen within a day.
+#
+# Sources whose terms rule out automation are never fetched. For those, the
+# job opens (or keeps open) a GitHub issue asking for a manual download.
+#
+# Needs the repository secret METRIMUNCH_DATABASE_URL (the production
+# database's connection string). Until it's set, the job does nothing.
+
+name: Data refresh
+
+on:
+  schedule:
+    - cron: '0 17 * * *' # 03:00 AEST / 04:00 AEDT
+  workflow_dispatch:
+    inputs:
+      source:
+        description: Only this source (slug). Leave empty for everything that's due.
+        required: false
+        default: ''
+      force:
+        description: With a source, refresh it even if it isn't due.
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: data-refresh
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: Refresh due sources
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      METRIMUNCH_DATABASE_URL: ${{ secrets.METRIMUNCH_DATABASE_URL }}
+    steps:
+      - name: Check configuration
+        id: config
+        run: |
+          if [ -z "$METRIMUNCH_DATABASE_URL" ]; then
+            echo "::notice::METRIMUNCH_DATABASE_URL isn't set, so there's no database to refresh yet."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v7
+        if: steps.config.outputs.ready == 'true'
+      - uses: actions/setup-python@v7
+        if: steps.config.outputs.ready == 'true'
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: ingestion/pyproject.toml
+      - name: Install the ingestion package
+        if: steps.config.outputs.ready == 'true'
+        working-directory: ingestion
+        run: pip install -e .
+
+      - name: Refresh
+        if: steps.config.outputs.ready == 'true'
+        working-directory: ingestion
+        env:
+          SOURCE: ${{ inputs.source }}
+          FORCE: ${{ inputs.force }}
+          TRIGGER: ${{ github.event_name == 'schedule' && 'schedule' || 'manual' }}
+        run: |
+          args=(sync --trigger "$TRIGGER" --summary "$RUNNER_TEMP/sync-summary.json")
+          if [ -n "$SOURCE" ]; then args+=(--source "$SOURCE"); fi
+          if [ "$FORCE" = "true" ]; then args+=(--force); fi
+          python -m metrimunch_ingest "${args[@]}"
+
+      - name: Ask for manual downloads
+        # Runs even if an automated source failed, so reminders aren't lost.
+        if: always() && steps.config.outputs.ready == 'true' && hashFiles(format('{0}/sync-summary.json', runner.temp)) != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SUMMARY: ${{ runner.temp }}/sync-summary.json
+        run: |
+          # Names come from the database; they're passed as data, never pasted into the script.
+          jq -c '.manual[]' "$SUMMARY" | while read -r reminder; do
+            name=$(jq -r '.name' <<< "$reminder")
+            slug=$(jq -r '.slug' <<< "$reminder")
+            homepage=$(jq -r '.homepage_url // "its official page"' <<< "$reminder")
+            title="Manual refresh due: $name"
+            existing=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "in:title \"$title\"" --json number --jq '.[0].number')
+            if [ -n "$existing" ]; then
+              echo "Issue #$existing already open for $slug."
+              continue
+            fi
+            fence=$(printf '\140\140\140') # three backticks, for a Markdown code block
+            body=$(printf '%s\n\n%s\n\n%sbash\n%s\n%s\n\n%s\n' \
+              "This source's terms rule out automated collection, so it's refreshed by hand (see docs/ingestion.md)." \
+              "Check $homepage for a newer document, download it into ingestion/downloads/, then run:" \
+              "$fence" "python -m metrimunch_ingest run $slug --file downloads/<file>.pdf --url <where it came from>" "$fence" \
+              "The reminder in the admin review queue closes itself when that run finishes.")
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body "$body"
+          done

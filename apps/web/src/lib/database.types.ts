@@ -767,6 +767,26 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"refresh_requests": {
+                  Row: {
+                    "handled_at": string | null,"id": string,"note": string | null,"outcome": string | null,"requested_at": string,"requested_by": string | null,"source_id": string,"status": Database["public"]['Enums']["refresh_request_status"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "handled_at"?: string | null,"id"?: string,"note"?: string | null,"outcome"?: string | null,"requested_at"?: string,"requested_by"?: string | null,"source_id": string,"status"?: Database["public"]['Enums']["refresh_request_status"]
+                  }
+                  Update: {
+                    "handled_at"?: string | null,"id"?: string,"note"?: string | null,"outcome"?: string | null,"requested_at"?: string,"requested_by"?: string | null,"source_id"?: string,"status"?: Database["public"]['Enums']["refresh_request_status"]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "refresh_requests_source_id_fkey"
+      columns: ["source_id"]
+isOneToOne: false
+      referencedRelation: "sources"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"saved_meal_items": {
                   Row: {
                     "created_at": string,"custom_food_id": string | null,"generic_food_id": string | null,"id": string,"item_name": string,"menu_item_variant_id": string | null,"product_variant_id": string | null,"quantity": number,"saved_meal_id": string,"selections": NonNullable<Json>,"sort_order": number,"user_id": string
@@ -896,6 +916,20 @@ isOneToOne: false
       referencedRelation: "ingestion_runs"
       referencedColumns: ["id"]
     }
+                  ]
+                },"sync_checks": {
+                  Row: {
+                    "checked_at": string,"failures": number,"id": number,"manual_due": number,"sources_due": number,"sources_run": number,"trigger": Database["public"]['Enums']["run_trigger"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "checked_at"?: string,"failures"?: number,"id"?: never,"manual_due"?: number,"sources_due"?: number,"sources_run"?: number,"trigger": Database["public"]['Enums']["run_trigger"]
+                  }
+                  Update: {
+                    "checked_at"?: string,"failures"?: number,"id"?: never,"manual_due"?: number,"sources_due"?: number,"sources_run"?: number,"trigger"?: Database["public"]['Enums']["run_trigger"]
+                  }
+                  Relationships: [
+                    
                   ]
                 },"sync_schedules": {
                   Row: {
@@ -1112,7 +1146,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "access_method": "api"|"document_download"|"html_scrape"|"browser_automation"|"manual","beverage_type": "beer"|"cider"|"wine"|"spirit"|"premix"|"other","catalog_kind": "restaurant"|"grocery"|"alcohol","catalog_status": "active"|"discontinued","component_class": "base"|"protein"|"vegetable"|"legume"|"sauce"|"cheese"|"topping"|"bread"|"side"|"other","container_type": "can"|"bottle"|"cask"|"keg"|"other","energy_unit": "kj"|"kcal","issue_severity": "error"|"warning"|"info","meal_slot": "breakfast"|"lunch"|"dinner"|"snack"|"drink","modifier_action": "select"|"add"|"remove"|"swap","nutrition_basis": "per_serving"|"per_100g"|"per_100ml"|"delta","optimisation_objective": "max_protein_per_dollar"|"max_protein_per_kcal"|"max_protein_within_kcal"|"min_kcal_with_protein"|"min_cost_with_protein"|"target_range"|"balanced","option_rule_type": "excludes"|"requires","price_channel": "in_store"|"online_pickup"|"online_delivery"|"website_listing","review_status": "open"|"accepted"|"rejected"|"resolved","run_status": "running"|"succeeded"|"failed"|"skipped_unchanged","run_trigger": "schedule"|"manual"|"admin_request","serving_unit": "g"|"ml"|"each","source_type": "official_pdf"|"official_webpage"|"official_ordering"|"retailer_listing"|"manufacturer"|"licensed_database"|"community_database"|"manual_entry"|"sample_fixture","staging_status": "pending"|"valid"|"invalid"|"promoted"|"rejected","vendor_type": "restaurant_chain"|"supermarket"|"liquor_retailer"|"convenience","verification_status": "official"|"official_derived"|"third_party"|"manually_collected"|"manually_verified"|"estimated"|"unverified"
+            "access_method": "api"|"document_download"|"html_scrape"|"browser_automation"|"manual","beverage_type": "beer"|"cider"|"wine"|"spirit"|"premix"|"other","catalog_kind": "restaurant"|"grocery"|"alcohol","catalog_status": "active"|"discontinued","component_class": "base"|"protein"|"vegetable"|"legume"|"sauce"|"cheese"|"topping"|"bread"|"side"|"other","container_type": "can"|"bottle"|"cask"|"keg"|"other","energy_unit": "kj"|"kcal","issue_severity": "error"|"warning"|"info","meal_slot": "breakfast"|"lunch"|"dinner"|"snack"|"drink","modifier_action": "select"|"add"|"remove"|"swap","nutrition_basis": "per_serving"|"per_100g"|"per_100ml"|"delta","optimisation_objective": "max_protein_per_dollar"|"max_protein_per_kcal"|"max_protein_within_kcal"|"min_kcal_with_protein"|"min_cost_with_protein"|"target_range"|"balanced","option_rule_type": "excludes"|"requires","price_channel": "in_store"|"online_pickup"|"online_delivery"|"website_listing","refresh_request_status": "pending"|"handled"|"cancelled","review_status": "open"|"accepted"|"rejected"|"resolved","run_status": "running"|"succeeded"|"failed"|"skipped_unchanged","run_trigger": "schedule"|"manual"|"admin_request","serving_unit": "g"|"ml"|"each","source_type": "official_pdf"|"official_webpage"|"official_ordering"|"retailer_listing"|"manufacturer"|"licensed_database"|"community_database"|"manual_entry"|"sample_fixture","staging_status": "pending"|"valid"|"invalid"|"promoted"|"rejected","vendor_type": "restaurant_chain"|"supermarket"|"liquor_retailer"|"convenience","verification_status": "official"|"official_derived"|"third_party"|"manually_collected"|"manually_verified"|"estimated"|"unverified"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -1232,7 +1266,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "access_method": ["api", "document_download", "html_scrape", "browser_automation", "manual"],"beverage_type": ["beer", "cider", "wine", "spirit", "premix", "other"],"catalog_kind": ["restaurant", "grocery", "alcohol"],"catalog_status": ["active", "discontinued"],"component_class": ["base", "protein", "vegetable", "legume", "sauce", "cheese", "topping", "bread", "side", "other"],"container_type": ["can", "bottle", "cask", "keg", "other"],"energy_unit": ["kj", "kcal"],"issue_severity": ["error", "warning", "info"],"meal_slot": ["breakfast", "lunch", "dinner", "snack", "drink"],"modifier_action": ["select", "add", "remove", "swap"],"nutrition_basis": ["per_serving", "per_100g", "per_100ml", "delta"],"optimisation_objective": ["max_protein_per_dollar", "max_protein_per_kcal", "max_protein_within_kcal", "min_kcal_with_protein", "min_cost_with_protein", "target_range", "balanced"],"option_rule_type": ["excludes", "requires"],"price_channel": ["in_store", "online_pickup", "online_delivery", "website_listing"],"review_status": ["open", "accepted", "rejected", "resolved"],"run_status": ["running", "succeeded", "failed", "skipped_unchanged"],"run_trigger": ["schedule", "manual", "admin_request"],"serving_unit": ["g", "ml", "each"],"source_type": ["official_pdf", "official_webpage", "official_ordering", "retailer_listing", "manufacturer", "licensed_database", "community_database", "manual_entry", "sample_fixture"],"staging_status": ["pending", "valid", "invalid", "promoted", "rejected"],"vendor_type": ["restaurant_chain", "supermarket", "liquor_retailer", "convenience"],"verification_status": ["official", "official_derived", "third_party", "manually_collected", "manually_verified", "estimated", "unverified"]
+            "access_method": ["api", "document_download", "html_scrape", "browser_automation", "manual"],"beverage_type": ["beer", "cider", "wine", "spirit", "premix", "other"],"catalog_kind": ["restaurant", "grocery", "alcohol"],"catalog_status": ["active", "discontinued"],"component_class": ["base", "protein", "vegetable", "legume", "sauce", "cheese", "topping", "bread", "side", "other"],"container_type": ["can", "bottle", "cask", "keg", "other"],"energy_unit": ["kj", "kcal"],"issue_severity": ["error", "warning", "info"],"meal_slot": ["breakfast", "lunch", "dinner", "snack", "drink"],"modifier_action": ["select", "add", "remove", "swap"],"nutrition_basis": ["per_serving", "per_100g", "per_100ml", "delta"],"optimisation_objective": ["max_protein_per_dollar", "max_protein_per_kcal", "max_protein_within_kcal", "min_kcal_with_protein", "min_cost_with_protein", "target_range", "balanced"],"option_rule_type": ["excludes", "requires"],"price_channel": ["in_store", "online_pickup", "online_delivery", "website_listing"],"refresh_request_status": ["pending", "handled", "cancelled"],"review_status": ["open", "accepted", "rejected", "resolved"],"run_status": ["running", "succeeded", "failed", "skipped_unchanged"],"run_trigger": ["schedule", "manual", "admin_request"],"serving_unit": ["g", "ml", "each"],"source_type": ["official_pdf", "official_webpage", "official_ordering", "retailer_listing", "manufacturer", "licensed_database", "community_database", "manual_entry", "sample_fixture"],"staging_status": ["pending", "valid", "invalid", "promoted", "rejected"],"vendor_type": ["restaurant_chain", "supermarket", "liquor_retailer", "convenience"],"verification_status": ["official", "official_derived", "third_party", "manually_collected", "manually_verified", "estimated", "unverified"]
           }
         }
 } as const
