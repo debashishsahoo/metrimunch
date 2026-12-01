@@ -31,12 +31,13 @@
 
 Each has a short decision record in [`decisions/`](decisions/).
 
-| Decision                                                                                    | Record                                           |
-| ------------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| Domain logic lives in a framework-free TypeScript package shared by the browser and scripts | [0001](decisions/0001-pure-core-package.md)      |
-| No custom API server: Postgres, row-level security and a few views cover reads              | [0002](decisions/0002-no-api-server.md)          |
-| Nutrition and prices attach to subjects through exclusive-arc foreign keys                  | [0003](decisions/0003-exclusive-arc-subjects.md) |
-| Guests keep data locally and migrate it on sign-up, instead of using anonymous auth         | [0004](decisions/0004-local-first-guests.md)     |
+| Decision                                                                                    | Record                                                          |
+| ------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| Domain logic lives in a framework-free TypeScript package shared by the browser and scripts | [0001](decisions/0001-pure-core-package.md)                     |
+| No custom API server: Postgres, row-level security and a few views cover reads              | [0002](decisions/0002-no-api-server.md)                         |
+| Nutrition and prices attach to subjects through exclusive-arc foreign keys                  | [0003](decisions/0003-exclusive-arc-subjects.md)                |
+| Guests keep data locally and migrate it on sign-up, instead of using anonymous auth         | [0004](decisions/0004-local-first-guests.md)                    |
+| Sources whose terms prohibit scraping are collected by hand and parsed locally              | [0005](decisions/0005-manual-collection-where-terms-require.md) |
 
 ## Web app structure
 
@@ -52,6 +53,24 @@ apps/web/src/
   config/brand.ts   name, tagline, disclaimer and core colours, kept in one place
   lib/              Supabase client, env validation, formatting, generated DB types
   styles/           Tailwind entry point and design tokens
+```
+
+## Ingestion
+
+`ingestion/` is a Python package with one adapter per source. Adapters turn a document into shared records; the
+pipeline validates, stages and promotes them in a single transaction. See [ingestion.md](ingestion.md).
+
+```
+ingestion/metrimunch_ingest/
+  sources.py        the source registry and each source's access decision
+  models.py         the records every adapter produces
+  extract/          PDF lines with word positions
+  adapters/<name>/  layout-specific parsing and mapping
+  validate/         nutrition and menu rules, build-level quarantine
+  load/             runs, staging and promotion (psycopg)
+  pipeline.py       one run end to end
+  prices.py         manual price sheets
+  cli.py            run / import-prices / issues / sources
 ```
 
 ## Security model in one paragraph

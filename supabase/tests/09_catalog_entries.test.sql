@@ -37,8 +37,11 @@ select is((select standard_drinks from entry where slug = 'sample-hazy-ipa-440ml
   'standard drinks come from the label when printed');
 
 set local role anon;
-select is((select count(*) from public.catalog_entries where is_sample), (select count(*) from public.catalog_entries),
-  'anonymous visitors can read the catalog, and every local entry is sample data');
+select is(
+  (select count(*) from public.catalog_entries where maker_name like 'Sample %' and not is_sample),
+  0::bigint,
+  'anonymous visitors can read the catalog, and entries from sample vendors are flagged as sample'
+);
 
 select * from finish();
 rollback;

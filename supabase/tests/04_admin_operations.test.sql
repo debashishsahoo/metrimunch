@@ -27,7 +27,11 @@ update public.data_quality_issues set status = 'resolved' where id = '30000000-0
 select set_config('request.jwt.claims',
   '{"sub": "30000000-0000-4000-8000-000000000002", "role": "authenticated", "app_metadata": {"role": "admin"}}', true);
 
-select is((select count(*) from public.ingestion_runs), 1::bigint, 'admins can see ingestion runs');
+select is(
+  (select count(*) from public.ingestion_runs where id = '30000000-0000-4000-8000-0000000000aa'),
+  1::bigint,
+  'admins can see ingestion runs'
+);
 select is(
   (select status::text from public.data_quality_issues where id = '30000000-0000-4000-8000-0000000000bb'),
   'open',

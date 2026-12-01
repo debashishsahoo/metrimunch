@@ -1,0 +1,121 @@
+# Data ingestion
+
+The `ingestion/` package turns official documents and manually collected prices into catalog data. It never writes
+to the live catalog directly: every run is recorded, every record is staged and validated, and promotion happens in
+a single transaction.
+
+## How a run works
+
+```
+downloaded PDF ──▶ adapter ──▶ menu records ──▶ validation ──▶ staging ──▶ promotion (one transaction)
+                     │                              │              │              │
+                 layout-specific             errors withhold   kept as read,   upsert structure,
+                 parsing                     the smallest      with issues     add or confirm facts,
+                                             affected build                    keep history
+```
+
+1. **Register.** The source (with its access decision) and its vendor are upserted, and an `ingestion_runs` row is
+   created. A partial unique index allows only one running run per source.
+2. **Select the document.** Given several files, the newest Australian guide is chosen by the date printed in the
+   document. A document older than the current one is refused, and an identical file already ingested is skipped.
+3. **Read.** The adapter parses the PDF into shared records: menu items, sizes, option groups, official builds and
+   nutrition facts, each with the page and row it came from.
+4. **Validate.** Every fact and every item is checked (below). An error withholds the smallest unit it affects:
+   one build, or a size whose standard build failed, or the whole item for structural problems.
+5. **Stage.** Each item is saved to `staging_records` exactly as read, with its issues in `data_quality_issues`.
+6. **Promote.** In one transaction: structure is upserted by slug; each nutrition fact is added, re-cited (same
+   values, newer document) or confirmed (same document, `last_verified_at` moves on). Changed values close the old
+   row and insert a new one, so history is kept. Items missing from a newer guide are marked `discontinued`, never
+   deleted. The document becomes the source's current one.
+
+If anything fails, the transaction rolls back, the catalog is unchanged and the run is recorded as `failed` with
+the error.
+
+## Validation rules
+
+| Rule                                                                            | Severity                      | Catches                                                             |
+| ------------------------------------------------------------------------------- | ----------------------------- | ------------------------------------------------------------------- |
+| kJ and kcal agree within 3%                                                     | warning (3–10%), error (>10%) | misread or misprinted energy                                        |
+| Per-100 g energy ≤ 3,800 kJ, macros ≤ 100 g                                     | error                         | impossible values, such as Zambrero's printed "1976 kcal" per 100 g |
+| No negative absolute amounts                                                    | error                         | sign errors                                                         |
+| Sugars ≤ carbohydrate, saturated ≤ total fat                                    | error                         | swapped columns                                                     |
+| Energy within 15% of 17p + 17c + 37f + 8 fibre                                  | warning                       | values read from the wrong column                                   |
+| Per-serve and per-100 g imply the same serve weight                             | warning                       | one value in the wrong column                                       |
+| A single option changes energy by ≤ 5,000 kJ                                    | error                         | misread deltas                                                      |
+| One default size, one standard build per size, one default per choose-one group | error                         | structural mapping mistakes                                         |
+
+Warnings never block promotion; they stay open for a person to review with `python -m metrimunch_ingest issues`.
+
+## Sources
+
+| Source                           | Access                                                     | Adapter             | What it yields                                                                |
+| -------------------------------- | ---------------------------------------------------------- | ------------------- | ----------------------------------------------------------------------------- |
+| Guzman y Gomez nutrition guide   | Downloaded by hand (terms prohibit scraping)               | `adapters/gyg`      | Items by filling and size, spicy and swap deltas, extras with portion weights |
+| Zambrero nutritional information | Downloaded by hand (terms prohibit systematic downloading) | `adapters/zambrero` | Items by filling and size, per serve and per 100 g, excluding sauce           |
+| Manual price sheets              | CSV                                                        | `prices.py`         | Prices by store, channel and date                                             |
+
+Access decisions are recorded in `metrimunch_ingest/sources.py` and copied to the `sources` table on every run.
+See [decision 0005](decisions/0005-manual-collection-where-terms-require.md).
+
+### What isn't imported yet
+
+Parsers only import layouts they understand completely; everything else becomes a review issue rather than a guess.
+
+- **GYG:** dipping-sauce add-ons for crispy chicken tenders, "Caesar Dressing Only", and the brekkie "add spicy"
+  change.
+- **Zambrero:** sauces and guacamole (multi-row headers), corn chips and add-ons, the vegan range, Doctor's Order
+  and Loaded Chips (irregular layouts; the Doctor's Order table also prints sodium in grams where milligrams are
+  meant).
+
+### Known gaps
+
+- If a newer guide drops an option or a size that an earlier guide had, it stays in the catalog. Removing it would
+  also remove its price history, so this needs a status flag (planned with the admin review screen in Phase 7).
+- A run left "running" for over two hours is treated as crashed and released when the next run starts.
+
+## Running it
+
+```bash
+cd ingestion
+python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"
+export METRIMUNCH_DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:54322/postgres
+```
+
+```bash
+.venv/bin/python -m metrimunch_ingest run gyg-nutrition-guide --file downloads/guide.pdf --url "<where it came from>"
+```
+
+```bash
+.venv/bin/python -m metrimunch_ingest import-prices prices/gyg-fitzroy.csv
+```
+
+```bash
+.venv/bin/python -m metrimunch_ingest issues
+```
+
+The database URL is never defaulted, so a run can't write to the wrong database by accident. Downloaded PDFs go in
+`ingestion/downloads/`, which is gitignored.
+
+## Price sheets
+
+Start from `ingestion/templates/prices.csv`. One row per price seen:
+
+| Column                                         | Example                                                           | Notes                                            |
+| ---------------------------------------------- | ----------------------------------------------------------------- | ------------------------------------------------ |
+| `vendor_slug`                                  | `guzman-y-gomez`                                                  | must exist                                       |
+| `location_external_id`                         | `GYG-FITZROY`                                                     | any stable id; the store is created on first use |
+| `location_name`, `suburb`, `state`, `postcode` | `GYG Fitzroy`, `Fitzroy`, `VIC`, `3065`                           |                                                  |
+| `subject_kind`                                 | `menu_item_variant`, `modifier_option` or `product_variant`       |                                                  |
+| `subject_path`                                 | `bowl/regular`, `bowl/regular/extras/extra-grilled-chicken`       | slugs as shown in the app's URLs                 |
+| `channel`                                      | `in_store`, `online_pickup`, `online_delivery`, `website_listing` |                                                  |
+| `price_aud`                                    | `16.90`                                                           | at most two decimal places                       |
+| `is_promotion`, `promotion_label`              | `no`,                                                             |                                                  |
+| `observed_on`                                  | `2026-11-30`                                                      | the date the price was seen                      |
+
+Unchanged prices extend the existing price period; a change of more than 40% is imported but flagged for review.
+
+## Tests
+
+`pytest -m "not database"` runs the parser, mapping, validation, selection and CSV tests on synthetic layouts (real
+PDFs are never committed). `pytest -m database` runs full pipeline runs against the local database: idempotency,
+history, discontinuation, quarantine, rollback on failure, the run lock and the older-document guard.

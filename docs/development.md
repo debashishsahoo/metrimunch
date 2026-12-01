@@ -29,6 +29,19 @@
 3. Run `npm run db:types` and commit the regenerated types with the migration.
 4. Any new table must enable RLS and state its grants explicitly. The security baseline test fails otherwise.
 
+## Ingestion
+
+```bash
+cd ingestion && python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"
+```
+
+```bash
+.venv/bin/ruff check . && .venv/bin/mypy metrimunch_ingest && .venv/bin/pytest
+```
+
+`pytest` includes database tests, which need the local stack running; they skip otherwise. See
+[ingestion.md](ingestion.md) for loading real documents.
+
 ## Sample data
 
 `supabase/seed/` contains invented fixtures for local development. Every row is flagged `is_sample`, the source

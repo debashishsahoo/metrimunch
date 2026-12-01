@@ -32,9 +32,17 @@ access method, and an `access_allowed` flag. Automated collection is refused unl
 database refuses `access_allowed` for an automated method until the terms have been reviewed. Where a retailer's
 terms prohibit automated access, its data is collected manually or not at all.
 
+Current decisions:
+
+| Source         | Terms                                                                 | Decision                                         |
+| -------------- | --------------------------------------------------------------------- | ------------------------------------------------ |
+| Guzman y Gomez | cl. 5.2(g) prohibits scraping or extracting information with software | Guide downloaded by hand; prices entered by hand |
+| Zambrero       | cl. 8.4(e) doesn't authorise systematic downloading or scraping       | Guide downloaded by hand; prices entered by hand |
+| ALDI           | Prohibits access by automated means                                   | Manual only                                      |
+
 ## Validation
 
 The database rejects structurally impossible values: negative absolute amounts, sugars above carbohydrate,
 saturated fat above total fat, per-100 g macros above 100 g, per-100 g energy above 3,800 kJ, and estimates without
-a stated method. The ingestion pipeline (Phase 3) adds softer checks that send records to human review instead of
+a stated method. The ingestion pipeline adds softer checks that send records to human review instead of
 rejecting them, such as kJ and kcal disagreeing, energy not matching macronutrients, and prices moving sharply.

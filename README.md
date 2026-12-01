@@ -56,7 +56,7 @@ find, for example, the cheapest way to get 40 g of protein under 700 kcal at a b
 apps/web          React PWA: UI only, talks to Supabase with the publishable key
 packages/core     Units, nutrition maths, value metrics and (later) the optimiser
 supabase/         Migrations, row-level security policies, pgTAP tests, sample seed
-ingestion/        Python ingestion pipeline (Phase 3)
+ingestion/        Python pipeline: parse official documents, validate, stage, promote
 docs/             Architecture, database, development and decision records
 ```
 
@@ -109,7 +109,7 @@ See [docs/development.md](docs/development.md) for the full workflow.
 0. Planning: environment, data-source research, architecture and schema design (done)
 1. Foundation: workspace, design system, schema, RLS, auth, CI (done)
 2. Core UI: explore, search, filters, detail pages (done)
-3. Data ingestion: Python pipeline, official PDF adapters, validation and review
+3. Data ingestion: Python pipeline, official PDF adapters, validation and review (done)
 4. Calculations: customisation, modifier pricing, comparisons
 5. Optimiser: constrained branch-and-bound, cross-restaurant comparison, caching
 6. Diary: guest diary, saved meals, targets, account sync
@@ -118,13 +118,27 @@ See [docs/development.md](docs/development.md) for the full workflow.
 9. PWA and polish
 10. Deployment and final review
 
+## Data coverage
+
+| Source                                                     | What's loaded                      | Notes                                                                                           |
+| ---------------------------------------------------------- | ---------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Guzman y Gomez, nutrition guide current at 29 Oct 2026     | 76 menu items, 482 nutrition facts | Fillings, sizes, spicy and swap changes, extras with portion weights                            |
+| Zambrero, nutritional information correct as of 3 Nov 2026 | 15 menu items, 446 nutrition facts | Per serve and per 100 g, by filling and size, excluding sauce                                   |
+| Restaurant prices                                          | None yet                           | Both chains' terms prohibit automated collection; prices are entered by hand from a named store |
+
+Each run records issues for review: rows the parsers don't model yet, and inconsistencies in the source documents
+themselves (one Zambrero build is withheld because its printed kJ and kcal disagree by 12%). See
+[docs/ingestion.md](docs/ingestion.md).
+
 ## Known limitations
 
-- **No real data yet.** Everything visible today is sample data, flagged in the database and badged in the UI.
+- **No restaurant prices yet.** They are collected by hand, so value-for-money figures appear only once prices are
+  entered. Sample data used for development is flagged in the database and badged in the UI.
 - **Customisation depth will differ by chain.** Some restaurants publish ingredient-level nutrition and some publish
   only complete items. The app will say which applies rather than estimating silently.
-- **Supermarket and liquor retailer data will be partly manual.** Several retailers restrict automated access in
-  their terms; those sources are collected by hand or not at all.
+- **Collection is manual where terms require it.** GYG and Zambrero prohibit scraping, so their guides are downloaded
+  by hand and parsed locally ([decision 0005](docs/decisions/0005-manual-collection-where-terms-require.md)). Several
+  supermarkets and liquor retailers have similar terms.
 
 ## Disclaimer
 
