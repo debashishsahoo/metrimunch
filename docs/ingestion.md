@@ -136,6 +136,12 @@ MetriMunch category it belongs in, so the catalogue grows deliberately.
 - **What's refused.** Products with an unreadable pack size, no energy value (food), no ABV (drinks), or values that
   fail the nutrition rules are not imported, and each becomes a review item.
 
+## Withdrawing a source
+
+`python -m metrimunch_ingest withdraw <source> --reason "<why>"` hides a source's menu items or products (marked
+discontinued, never deleted), pauses its schedule and records the reason. Running the ingest again by hand restores
+it. See [decision 0009](decisions/0009-publish-chain-figures-with-credit.md).
+
 ## Scheduled refresh
 
 `python -m metrimunch_ingest sync` works out which sources are due (their interval has passed, or an admin asked for a
