@@ -1,7 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
-import { servingToPer100, type Nutrients } from '@metrimunch/core';
+import { servingToPer100, type Anchor, type Nutrients, type OptionRule } from '@metrimunch/core';
 import { nutrientColumnList, toNutrients } from '@/catalog/nutrition';
 import {
+  channelLabels,
   currentSightings,
   fetchPriceHistory,
   fetchSourceDocuments,
@@ -11,25 +12,37 @@ import type { VerificationStatus } from '@/catalog/types';
 import type { SourceDocument } from '@/components/catalog/SourceCitation';
 import { supabase } from '@/lib/supabase';
 
-export interface MenuOption {
+export interface MenuOptionDetail {
   id: string;
   label: string;
   action: 'select' | 'add' | 'remove' | 'swap';
   isDefault: boolean;
-  priceCents: number | null;
+  maxQuantity: number;
   delta: Nutrients | null;
   deltaStatus: VerificationStatus | null;
+  /** Price by place key; a place missing here means no price was recorded there. */
+  pricesByPlace: Record<string, number>;
 }
 
-export interface MenuGroup {
+export interface MenuGroupDetail {
   id: string;
   name: string;
   minSelect: number;
   maxSelect: number | null;
-  options: MenuOption[];
+  options: MenuOptionDetail[];
+}
+
+/** A store and ordering channel with a recorded price for this size. */
+export interface Place {
+  key: string;
+  label: string;
+  basePriceCents: number;
 }
 
 export interface MenuItemDetail {
+  /** The selected size's id; it's also the catalog entry id when this is the default size. */
+  variantId: string;
+  isDefaultSize: boolean;
   name: string;
   description: string | null;
   vendorName: string;
@@ -40,7 +53,10 @@ export interface MenuItemDetail {
   selectedSize: string;
   standardBuildLabel: string | null;
   components: { name: string; portion: string | null }[];
-  groups: MenuGroup[];
+  groups: MenuGroupDetail[];
+  anchors: Anchor[];
+  rules: OptionRule[];
+  places: Place[];
   perServing: Nutrients | null;
   per100g: Nutrients | null;
   servingGrams: number | null;
@@ -58,9 +74,15 @@ const itemSelect = `
     id, slug, size_label, is_default,
     components:variant_components(portion_quantity, portion_unit, component:components!inner(name)),
     groups:modifier_groups(id, name, min_select, max_select, sort_order,
-      options:modifier_options(id, label, action, is_default, sort_order)),
-    configurations:menu_configurations(id, label, is_standard)
+      options:modifier_options(id, label, action, is_default, max_quantity, sort_order)),
+    configurations:menu_configurations(id, label, is_standard,
+      options:menu_configuration_options(option_id))
   )`;
+
+/** A store and channel identify where a price applies. */
+export function placeKey(sighting: PriceSighting): string {
+  return `${sighting.vendorName}|${sighting.locationName ?? ''}|${sighting.channel}`;
+}
 
 async function fetchMenuItem(
   vendorSlug: string,
@@ -84,16 +106,17 @@ async function fetchMenuItem(
 
   const standard =
     variant.configurations.find((configuration) => configuration.is_standard) ?? null;
+  const configurationIds = variant.configurations.map((configuration) => configuration.id);
   const optionIds = variant.groups.flatMap((group) => group.options.map((option) => option.id));
 
-  const [anchorNutrition, optionNutrition, variantPrices, optionPrices] = await Promise.all([
-    standard
+  const [buildNutrition, optionNutrition, rules, variantPrices, optionPrices] = await Promise.all([
+    configurationIds.length > 0
       ? supabase
           .from('preferred_nutrition_profiles')
           .select(
-            `${nutrientColumnList}, basis, serving_quantity, serving_unit, verification_status, collected_at, last_verified_at, source_document_id`,
+            `${nutrientColumnList}, menu_configuration_id, basis, serving_quantity, serving_unit, verification_status, collected_at, last_verified_at, source_document_id`,
           )
-          .eq('menu_configuration_id', standard.id)
+          .in('menu_configuration_id', configurationIds)
       : Promise.resolve({ data: [], error: null }),
     optionIds.length > 0
       ? supabase
@@ -103,21 +126,48 @@ async function fetchMenuItem(
           )
           .in('modifier_option_id', optionIds)
       : Promise.resolve({ data: [], error: null }),
+    optionIds.length > 0
+      ? supabase
+          .from('modifier_option_rules')
+          .select('option_id, other_option_id, rule_type')
+          .in('option_id', optionIds)
+      : Promise.resolve({ data: [], error: null }),
     fetchPriceHistory('menu_item_variant_id', [variant.id]),
     fetchPriceHistory('modifier_option_id', optionIds),
   ]);
-  if (anchorNutrition.error) throw anchorNutrition.error;
+  if (buildNutrition.error) throw buildNutrition.error;
   if (optionNutrition.error) throw optionNutrition.error;
+  if (rules.error) throw rules.error;
 
-  const anchor = anchorNutrition.data.find((row) => row.basis === 'per_serving') ?? null;
+  const standardRows = buildNutrition.data.filter(
+    (row) => row.menu_configuration_id === standard?.id,
+  );
+  const anchorRow = standardRows.find((row) => row.basis === 'per_serving') ?? null;
   // Some chains publish per-100 g values directly (but no serve weight); prefer those.
-  const publishedPer100 = anchorNutrition.data.find((row) => row.basis === 'per_100g') ?? null;
-  const perServing = anchor ? toNutrients(anchor) : null;
-  const servingGrams = anchor?.serving_unit === 'g' ? anchor.serving_quantity : null;
+  const publishedPer100 = standardRows.find((row) => row.basis === 'per_100g') ?? null;
+  const perServing = anchorRow ? toNutrients(anchorRow) : null;
+  const servingGrams = anchorRow?.serving_unit === 'g' ? anchorRow.serving_quantity : null;
+
+  const anchors: Anchor[] = variant.configurations.flatMap((configuration) => {
+    const row = buildNutrition.data.find(
+      (candidate) =>
+        candidate.menu_configuration_id === configuration.id && candidate.basis === 'per_serving',
+    );
+    if (!row?.verification_status) return [];
+    return [
+      {
+        id: configuration.id,
+        label: configuration.label,
+        optionIds: configuration.options.map((option) => option.option_id),
+        nutrients: toNutrients(row),
+        status: row.verification_status,
+        isStandard: configuration.is_standard,
+      },
+    ];
+  });
 
   const deltas = new Map(optionNutrition.data.map((row) => [row.modifier_option_id, row]));
-
-  const groups: MenuGroup[] = [...variant.groups]
+  const groups: MenuGroupDetail[] = [...variant.groups]
     .sort((a, b) => a.sort_order - b.sort_order)
     .map((group) => ({
       id: group.id,
@@ -133,21 +183,42 @@ async function fetchMenuItem(
             label: option.label,
             action: option.action,
             isDefault: option.is_default,
-            priceCents: currentSightings(optionPrices.get(option.id) ?? [])[0]?.priceCents ?? null,
+            maxQuantity: option.max_quantity,
             delta: delta ? toNutrients(delta) : null,
             deltaStatus: delta?.verification_status ?? null,
+            pricesByPlace: Object.fromEntries(
+              currentSightings(optionPrices.get(option.id) ?? []).map((s) => [
+                placeKey(s),
+                s.priceCents,
+              ]),
+            ),
           };
         }),
     }));
 
   const prices = currentSightings(variantPrices.get(variant.id) ?? []);
-  const documentIds = [
-    ...(anchor?.source_document_id ? [anchor.source_document_id] : []),
+  const places: Place[] = prices
+    .map((sighting) => ({
+      key: placeKey(sighting),
+      label: `${sighting.locationName ?? sighting.vendorName}, ${channelLabels[sighting.channel].toLowerCase()}`,
+      basePriceCents: sighting.priceCents,
+    }))
+    .sort((a, b) => a.basePriceCents - b.basePriceCents);
+
+  // Cite every document a customised total can draw on, not just the standard build's.
+  const optionSightings = [...optionPrices.values()].flatMap((history) =>
+    currentSightings(history),
+  );
+  const documents = await fetchSourceDocuments([
+    ...buildNutrition.data.map((row) => row.source_document_id),
+    ...optionNutrition.data.map((row) => row.source_document_id),
     ...prices.map((price) => price.sourceDocumentId),
-  ];
-  const documents = await fetchSourceDocuments(documentIds);
+    ...optionSightings.map((price) => price.sourceDocumentId),
+  ]);
 
   return {
+    variantId: variant.id,
+    isDefaultSize: variant.is_default,
     name: item.name,
     description: item.description,
     vendorName: item.vendor.name,
@@ -167,6 +238,13 @@ async function fetchMenuItem(
           : `${String(entry.portion_quantity)} ${entry.portion_unit ?? ''}`.trim(),
     })),
     groups,
+    anchors,
+    rules: rules.data.map((rule) => ({
+      optionId: rule.option_id,
+      otherOptionId: rule.other_option_id,
+      type: rule.rule_type,
+    })),
+    places,
     perServing,
     per100g: publishedPer100
       ? toNutrients(publishedPer100)
@@ -174,8 +252,8 @@ async function fetchMenuItem(
         ? servingToPer100(perServing, servingGrams)
         : null,
     servingGrams,
-    nutritionStatus: anchor?.verification_status ?? null,
-    nutritionCheckedAt: anchor ? (anchor.last_verified_at ?? anchor.collected_at) : null,
+    nutritionStatus: anchorRow?.verification_status ?? null,
+    nutritionCheckedAt: anchorRow ? (anchorRow.last_verified_at ?? anchorRow.collected_at) : null,
     prices,
     sources: [...documents.values()],
   };

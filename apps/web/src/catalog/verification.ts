@@ -44,3 +44,8 @@ export const verificationPresentation: Record<VerificationStatus, StatusPresenta
     dotClass: 'bg-trust-unavailable',
   },
 };
+
+/** A status's short name, including "not published" for values that don't exist. */
+export function statusLabel(status: VerificationStatus | 'unavailable'): string {
+  return status === 'unavailable' ? 'Not published' : verificationPresentation[status].label;
+}

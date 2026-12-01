@@ -3,6 +3,7 @@ import { BottomTabs } from './BottomTabs';
 import { SideRail } from './SideRail';
 import { TopBar } from './TopBar';
 import { SiteFooter } from './SiteFooter';
+import { CompareTray } from './CompareTray';
 
 /**
  * Phones get a top bar and a bottom tab bar within thumb reach. From the lg
@@ -28,6 +29,7 @@ export function AppLayout() {
         </main>
         <SiteFooter />
       </div>
+      <CompareTray />
       <BottomTabs />
       <ScrollRestoration />
     </div>

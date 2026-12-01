@@ -28,16 +28,18 @@ find, for example, the cheapest way to get 40 g of protein under 700 kcal at a b
 
 ## Planned features
 
-| Feature                                                                    | Status                        |
-| -------------------------------------------------------------------------- | ----------------------------- |
-| Browse and search restaurants, groceries and drinks                        | Built (sample data)           |
-| Nutrition and price detail with provenance                                 | Built (sample data)           |
-| Restaurant meal customisation with live totals                             | Phase 4                       |
-| Value metrics (protein per dollar, cost per 10 g protein, price per 100 g) | Started; completed in Phase 4 |
-| Meal-combination optimiser (constrained branch-and-bound)                  | Phase 5                       |
-| Daily food diary, guest mode and account sync                              | Phase 6                       |
-| Scheduled, admin-controlled data refresh                                   | Phase 7                       |
-| Installable PWA with offline support                                       | Phase 9                       |
+| Feature                                                                    | Status              |
+| -------------------------------------------------------------------------- | ------------------- |
+| Browse and search restaurants, groceries and drinks                        | Built (sample data) |
+| Nutrition and price detail with provenance                                 | Built (sample data) |
+| Restaurant meal customisation with live totals and a calculation trace     | Built               |
+| Side-by-side comparison per serve, per 100 g or ml, or per dollar          | Built               |
+| Nutrition for any amount (serves, grams or millilitres)                    | Built               |
+| Value metrics (protein per dollar, cost per 10 g protein, price per 100 g) | Built               |
+| Meal-combination optimiser (constrained branch-and-bound)                  | Phase 5             |
+| Daily food diary, guest mode and account sync                              | Phase 6             |
+| Scheduled, admin-controlled data refresh                                   | Phase 7             |
+| Installable PWA with offline support                                       | Phase 9             |
 
 ## Tech stack
 
@@ -134,8 +136,9 @@ themselves (one Zambrero build is withheld because its printed kJ and kcal disag
 
 - **No restaurant prices yet.** They are collected by hand, so value-for-money figures appear only once prices are
   entered. Sample data used for development is flagged in the database and badged in the UI.
-- **Customisation depth will differ by chain.** Some restaurants publish ingredient-level nutrition and some publish
-  only complete items. The app will say which applies rather than estimating silently.
+- **Customisation depth differs by chain.** GYG publishes the effect of extras and swaps, so most changes are exact.
+  Zambrero publishes complete items only, so changes are limited to choices it publishes builds for. Every total says
+  whether it is official, calculated exactly from official figures, estimated or incomplete.
 - **Collection is manual where terms require it.** GYG and Zambrero prohibit scraping, so their guides are downloaded
   by hand and parsed locally ([decision 0005](docs/decisions/0005-manual-collection-where-terms-require.md)). Several
   supermarkets and liquor retailers have similar terms.

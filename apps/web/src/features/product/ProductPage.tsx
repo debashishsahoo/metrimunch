@@ -1,7 +1,7 @@
 import { Link, useParams } from 'react-router';
+import { CompareButton } from '@/components/catalog/CompareButton';
 import { DetailError, DetailLoading, DetailNotFound } from '@/components/catalog/DetailStates';
 import { MealTicket } from '@/components/catalog/MealTicket';
-import { NutritionPanel } from '@/components/catalog/NutritionPanel';
 import { PriceList } from '@/components/catalog/PriceList';
 import { SourceCitation } from '@/components/catalog/SourceCitation';
 import { TrustNote } from '@/components/catalog/TrustNote';
@@ -10,6 +10,7 @@ import { Section } from '@/components/ui/Section';
 import { kcalPerStandardDrink, pricePerStandardDrinkCents } from '@metrimunch/core';
 import { formatCents, formatQuantity } from '@/lib/format';
 import { AlcoholFactsList } from './AlcoholFactsList';
+import { NutritionWithAmount } from './NutritionWithAmount';
 import { PackComparison } from './PackComparison';
 import { useProduct } from './api';
 
@@ -66,11 +67,10 @@ export function ProductPage() {
         {detail.description ? (
           <p className="mt-2 max-w-prose text-ink-muted">{detail.description}</p>
         ) : null}
-        {detail.isSample ? (
-          <div className="mt-3">
-            <SampleBadge />
-          </div>
-        ) : null}
+        <div className="mt-3 flex flex-wrap items-center gap-3">
+          <CompareButton entryId={detail.variantId} />
+          {detail.isSample ? <SampleBadge /> : null}
+        </div>
       </header>
 
       <MealTicket
@@ -104,12 +104,7 @@ export function ProductPage() {
         >
           {detail.perServing || detail.per100 ? (
             <>
-              <NutritionPanel
-                perServing={detail.perServing}
-                servingLabel="Per serve"
-                per100={detail.per100}
-                per100Label={`Per 100 ${detail.per100Unit}`}
-              />
+              <NutritionWithAmount detail={detail} />
               {detail.nutritionIsScaled ? (
                 <p className="mt-3 text-sm text-ink-muted">
                   Per-serve values are calculated from the per-100 {detail.per100Unit} panel.
