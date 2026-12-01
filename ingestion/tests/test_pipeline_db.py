@@ -209,6 +209,36 @@ def test_items_missing_from_a_new_guide_are_discontinued_not_deleted(
     ]
 
 
+def test_options_a_new_guide_drops_are_discontinued_not_deleted(
+    database_url: str, db: Conn, adapter: FakeAdapter
+) -> None:
+    run(database_url, adapter)
+    without_spicy = bowl()
+    variant = without_spicy.variants[0]
+    heat = variant.groups[1].model_copy(update={"options": variant.groups[1].options[:1]})
+    without_spicy = without_spicy.model_copy(
+        update={"variants": (variant.model_copy(update={"groups": (variant.groups[0], heat)}),)}
+    )
+    run(
+        database_url,
+        replace(adapter, items=[without_spicy], version="v2", effective=date(2026, 12, 1)),
+    )
+    statuses = db.execute(
+        """select o.slug, o.status from public.modifier_options o
+           join public.modifier_groups g on g.id = o.group_id
+           join public.menu_item_variants mv on mv.id = g.variant_id
+           join public.menu_items i on i.id = mv.menu_item_id
+           join public.vendors v on v.id = i.vendor_id
+           where v.slug = %s and g.slug = 'heat' order by o.slug""",
+        (adapter.source.slug,),
+    ).fetchall()
+    # Kept, with its history, but no longer offered.
+    assert [(r["slug"], r["status"]) for r in statuses] == [
+        ("mild", "active"),
+        ("spicy", "discontinued"),
+    ]
+
+
 def test_a_bad_build_is_withheld_and_logged_for_review(
     database_url: str, db: Conn, adapter: FakeAdapter
 ) -> None:

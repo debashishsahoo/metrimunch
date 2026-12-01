@@ -459,14 +459,14 @@ isOneToOne: false
                   ]
                 },"modifier_options": {
                   Row: {
-                    "action": Database["public"]['Enums']["modifier_action"],"component_id": string | null,"group_id": string,"id": string,"is_default": boolean,"label": string,"max_quantity": number,"replaces_component_id": string | null,"slug": string,"sort_order": number
+                    "action": Database["public"]['Enums']["modifier_action"],"component_id": string | null,"group_id": string,"id": string,"is_default": boolean,"label": string,"max_quantity": number,"replaces_component_id": string | null,"slug": string,"sort_order": number,"status": Database["public"]['Enums']["catalog_status"]
                   }
                   ComputedFields: never
                   Insert: {
-                    "action": Database["public"]['Enums']["modifier_action"],"component_id"?: string | null,"group_id": string,"id"?: string,"is_default"?: boolean,"label": string,"max_quantity"?: number,"replaces_component_id"?: string | null,"slug": string,"sort_order"?: number
+                    "action": Database["public"]['Enums']["modifier_action"],"component_id"?: string | null,"group_id": string,"id"?: string,"is_default"?: boolean,"label": string,"max_quantity"?: number,"replaces_component_id"?: string | null,"slug": string,"sort_order"?: number,"status"?: Database["public"]['Enums']["catalog_status"]
                   }
                   Update: {
-                    "action"?: Database["public"]['Enums']["modifier_action"],"component_id"?: string | null,"group_id"?: string,"id"?: string,"is_default"?: boolean,"label"?: string,"max_quantity"?: number,"replaces_component_id"?: string | null,"slug"?: string,"sort_order"?: number
+                    "action"?: Database["public"]['Enums']["modifier_action"],"component_id"?: string | null,"group_id"?: string,"id"?: string,"is_default"?: boolean,"label"?: string,"max_quantity"?: number,"replaces_component_id"?: string | null,"slug"?: string,"sort_order"?: number,"status"?: Database["public"]['Enums']["catalog_status"]
                   }
                   Relationships: [
                     {

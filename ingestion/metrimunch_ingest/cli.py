@@ -20,6 +20,8 @@ from pathlib import Path
 
 from metrimunch_ingest.adapters.base import MenuAdapter, NotThisSourceError
 from metrimunch_ingest.adapters.gyg.adapter import GygNutritionAdapter
+from metrimunch_ingest.adapters.open_food_facts.client import OpenFoodFactsClient
+from metrimunch_ingest.adapters.subway.adapter import SubwayNutritionAdapter
 from metrimunch_ingest.adapters.zambrero.adapter import ZambreroNutritionAdapter
 from metrimunch_ingest.discovery import NoUsableDocumentError, select_latest
 from metrimunch_ingest.load.runs import RunAlreadyActiveError, connect
@@ -29,7 +31,8 @@ from metrimunch_ingest.sources import SOURCES
 from metrimunch_ingest.sync import run_sync, write_summary
 
 MENU_ADAPTERS: dict[str, MenuAdapter] = {
-    adapter.source.slug: adapter for adapter in (GygNutritionAdapter(), ZambreroNutritionAdapter())
+    adapter.source.slug: adapter
+    for adapter in (GygNutritionAdapter(), ZambreroNutritionAdapter(), SubwayNutritionAdapter())
 }
 
 
@@ -72,6 +75,12 @@ def main(argv: list[str] | None = None) -> int:
     )
     sync.add_argument("--summary", type=Path, help="Write a JSON summary here (used by CI).")
 
+    candidates = commands.add_parser(
+        "off-candidates",
+        help="List Open Food Facts products in a category sold in Australia, to choose from.",
+    )
+    candidates.add_argument("category", help="An Open Food Facts category, e.g. yogurts or beers.")
+
     commands.add_parser("sources", help="List registered sources and how each may be accessed.")
     commands.add_parser("issues", help="List data-quality issues waiting for review.")
 
@@ -81,6 +90,10 @@ def main(argv: list[str] | None = None) -> int:
         for source in SOURCES.values():
             allowed = "allowed" if source.access_allowed else "NOT allowed"
             print(f"{source.slug}: {source.access_method}, {allowed}\n  {source.access_notes}\n")
+        return 0
+
+    if args.command == "off-candidates":
+        print_candidates(args.category)
         return 0
 
     database_url = os.environ.get("METRIMUNCH_DATABASE_URL")
@@ -127,6 +140,20 @@ def main(argv: list[str] | None = None) -> int:
         print(str(error), file=sys.stderr)
         return 3
     return 0
+
+
+def print_candidates(category: str) -> None:
+    """Australian-registered barcodes (GS1 prefixes 930-939) only, so imports are local products."""
+    for hit in OpenFoodFactsClient().search(category, "australia"):
+        code = str(hit.get("code") or "")
+        if not code.startswith("93") or len(code) != 13:
+            continue
+        brands = hit.get("brands")
+        brand = brands[0] if isinstance(brands, list) and brands else str(brands or "?")
+        print(
+            f"{code}  {brand.removeprefix('xx:')[:24]:<24}  {str(hit.get('product_name') or '')[:44]:<44}"
+            f"  {hit.get('quantity') or '?'}"
+        )
 
 
 def run_sync_command(database_url: str, args: argparse.Namespace) -> int:

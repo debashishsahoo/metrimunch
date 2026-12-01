@@ -38,6 +38,8 @@ class SourceDefinition:
     # The restaurant or retailer this source describes, if it describes one.
     vendor: Vendor | None = None
     refresh_interval_days: int = 30
+    # Shown wherever this source's data appears, when its licence asks for credit.
+    attribution: str | None = None
 
 
 @dataclass(frozen=True)
@@ -84,6 +86,23 @@ ZAMBRERO_NUTRITION = SourceDefinition(
     vendor=Vendor("zambrero", "Zambrero", "restaurant_chain", "https://www.zambrero.com.au"),
 )
 
+SUBWAY_NUTRITION = SourceDefinition(
+    slug="subway-nutrition-guide",
+    name="Subway Australia Nutrition Information",
+    source_type="official_pdf",
+    homepage_url="https://subway.com/en-au/menunutrition/nutrition",
+    access_method="manual",
+    access_allowed=True,
+    terms_url="https://www.subway.com/en-AU/legal/termsofuse",
+    terms_reviewed_on=date(2026, 11, 30),
+    access_notes=(
+        "Terms section 6 prohibits robots, scrapers and republishing content, and the guide's host "
+        "doesn't answer non-browser requests. The guide is therefore downloaded by hand from the "
+        "nutrition page and parsed locally; no automated requests are made to Subway."
+    ),
+    vendor=Vendor("subway", "Subway", "restaurant_chain", "https://subway.com/en-au"),
+)
+
 MANUAL_PRICES = SourceDefinition(
     slug="manual-price-collection",
     name="Prices recorded by hand",
@@ -96,4 +115,33 @@ MANUAL_PRICES = SourceDefinition(
     access_notes="Prices seen in a named store or on an official listing, entered via CSV with the date seen.",
 )
 
-SOURCES = {source.slug: source for source in (GYG_NUTRITION, ZAMBRERO_NUTRITION, MANUAL_PRICES)}
+OPEN_FOOD_FACTS = SourceDefinition(
+    slug="open-food-facts",
+    name="Open Food Facts",
+    source_type="community_database",
+    homepage_url="https://world.openfoodfacts.org",
+    access_method="api",
+    access_allowed=True,
+    terms_url="https://world.openfoodfacts.org/terms-of-use",
+    terms_reviewed_on=date(2026, 11, 30),
+    access_notes=(
+        "Open data under the Open Database License (attribution and share-alike); product photos "
+        "are CC BY-SA and aren't used. Read through the public API with a User-Agent naming the "
+        "app, under the published limits (15 product reads and 10 searches a minute). Only a "
+        "curated list of barcodes is read. Crowd-sourced, so stored as third-party data."
+    ),
+    attribution=(
+        "Data from Open Food Facts contributors, available under the Open Database License (ODbL)."
+    ),
+)
+
+SOURCES = {
+    source.slug: source
+    for source in (
+        GYG_NUTRITION,
+        ZAMBRERO_NUTRITION,
+        SUBWAY_NUTRITION,
+        MANUAL_PRICES,
+        OPEN_FOOD_FACTS,
+    )
+}

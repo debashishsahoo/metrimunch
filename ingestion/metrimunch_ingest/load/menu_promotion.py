@@ -125,6 +125,15 @@ def _promote_variant(
             if option.delta is not None:
                 _write_fact(conn, context, "modifier_option_id", option_id, option.delta)
 
+    # Options this document no longer lists are withdrawn, keeping their history and prices.
+    conn.execute(
+        """update public.modifier_options o set status = 'discontinued'
+           from public.modifier_groups g
+           where o.group_id = g.id and g.variant_id = %s and o.status = 'active'
+             and not (o.id = any(%s::uuid[]))""",
+        (variant_id, list(option_ids.values())),
+    )
+
     standard_label = next(config.label for config in variant.configurations if config.is_standard)
     conn.execute(
         "update public.menu_configurations set is_standard = false where variant_id = %s and label <> %s",
@@ -162,7 +171,7 @@ def _promote_option(
            on conflict (group_id, slug) do update set label = excluded.label, action = excluded.action,
              component_id = excluded.component_id, replaces_component_id = excluded.replaces_component_id,
              max_quantity = excluded.max_quantity, is_default = excluded.is_default,
-             sort_order = excluded.sort_order
+             sort_order = excluded.sort_order, status = 'active'
            returning id""",
         (
             group_id,

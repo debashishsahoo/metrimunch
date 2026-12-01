@@ -67,13 +67,15 @@ def register_source(
     )
     row = conn.execute(
         """insert into public.sources (slug, name, source_type, vendor_id, homepage_url, access_method,
-                                       access_allowed, terms_url, terms_reviewed_at, access_notes)
-           values (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                                       access_allowed, terms_url, terms_reviewed_at, access_notes,
+                                       attribution)
+           values (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
            on conflict (slug) do update set
              name = excluded.name, source_type = excluded.source_type, vendor_id = excluded.vendor_id,
              homepage_url = excluded.homepage_url, access_method = excluded.access_method,
              access_allowed = excluded.access_allowed, terms_url = excluded.terms_url,
-             terms_reviewed_at = excluded.terms_reviewed_at, access_notes = excluded.access_notes
+             terms_reviewed_at = excluded.terms_reviewed_at, access_notes = excluded.access_notes,
+             attribution = excluded.attribution
            returning id""",
         (
             source.slug,
@@ -86,6 +88,7 @@ def register_source(
             source.terms_url,
             reviewed_at,
             source.access_notes,
+            source.attribution,
         ),
     ).fetchone()
     assert row is not None
