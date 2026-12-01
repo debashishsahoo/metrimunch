@@ -46,7 +46,7 @@ Then, from `ingestion/` with its virtual environment, load the three guides you 
 list:
 
 ```bash
-python -m metrimunch_ingest run gyg-nutrition-guide --file downloads/gyg-nutrition-261029.pdf --url "https://www.guzmanygomez.com.au/wp-content/uploads/2026/11/261029_NUTRITION_ALLERGEN_GUIDE_420X297MM.pdf"
+python -m metrimunch_ingest run gyg-nutrition-guide --file downloads/gyg-nutrition-261029.pdf --url "https://www.guzmanygomez.com.au/wp-content/uploads/2026/11/261029_NUTRITION_ALLERGEN_GUIDE_420X297MM.pdf" --ordering downloads/gyg-ordering-260-flinders-2026-12-01.json
 ```
 
 ```bash
@@ -62,6 +62,10 @@ python -m metrimunch_ingest run mad-mex-nutrition-calculator --file downloads/ma
 ```
 
 ```bash
+python -m metrimunch_ingest run grilld-ordering --file downloads/grilld-ordering-swanston-street-2026-12-01.json --url "https://ordering.digital.grilld.com.au"
+```
+
+```bash
 python -m metrimunch_ingest sync --source open-food-facts --force
 ```
 
@@ -73,6 +77,10 @@ python -m metrimunch_ingest import-ordering-prices gyg downloads/gyg-ordering-26
 
 ```bash
 python -m metrimunch_ingest import-ordering-prices subway downloads/subway-ordering-339-swanston-2026-12-01.json
+```
+
+```bash
+python -m metrimunch_ingest import-ordering-prices grilld downloads/grilld-ordering-swanston-street-2026-12-01.json
 ```
 
 ```bash
