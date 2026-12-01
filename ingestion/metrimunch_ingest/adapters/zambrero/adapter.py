@@ -8,6 +8,8 @@ from datetime import date, datetime
 from pathlib import Path
 
 from metrimunch_ingest.adapters.base import MenuReadResult, NotThisSourceError, sha256_of
+from metrimunch_ingest.adapters.zambrero.changes import ZambreroChanges
+from metrimunch_ingest.adapters.zambrero.sauces import read_sauces
 from metrimunch_ingest.adapters.zambrero.tables import (
     FillingTable,
     effective_date_text,
@@ -101,10 +103,13 @@ class ZambreroNutritionAdapter:
                 excludes_sauce.add(base)
 
         components: dict[str, Component] = {}
+        changes = ZambreroChanges(read_sauces(pdf_path))
         items = [
-            _build_item(base, entries, base in excludes_sauce, components)
+            _build_item(base, entries, base in excludes_sauce, components, changes)
             for base, entries in grouped.items()
         ]
+        for slug, component in changes.components.items():
+            components.setdefault(slug, component)
 
         effective = _parse_date(effective_text)
         if effective is None:
@@ -156,6 +161,7 @@ def _build_item(
     entries: list[tuple[str, FillingTable]],
     excludes_sauce: bool,
     components: dict[str, Component],
+    changes: ZambreroChanges,
 ) -> MenuItem:
     slug, name, category = ITEMS[base]
     entries.sort(key=lambda entry: SIZE_ORDER.index(entry[0]))
@@ -170,10 +176,17 @@ def _build_item(
         category_name=category[1],
         description="Nutrition figures exclude sauce." if excludes_sauce else None,
         variants=tuple(
-            _build_variant(name, size, table, size == default_size, components)
+            _with_changes(
+                _build_variant(name, size, table, size == default_size, components),
+                changes.groups(slug, size, excludes_sauce),
+            )
             for size, table in entries
         ),
     )
+
+
+def _with_changes(variant: Variant, groups: list[OptionGroup]) -> Variant:
+    return variant.model_copy(update={"groups": (*variant.groups, *groups)})
 
 
 def _build_variant(
