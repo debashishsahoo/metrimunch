@@ -167,6 +167,31 @@ MAD_MEX_CALCULATOR = SourceDefinition(
     ),
 )
 
+GRILLD_ORDERING = SourceDefinition(
+    slug="grilld-ordering",
+    name="Grill'd online ordering (nutrition and prices)",
+    source_type="official_ordering",
+    homepage_url="https://ordering.digital.grilld.com.au",
+    access_method="manual",
+    access_allowed=True,
+    terms_url="https://grilld.com.au/legal-information",
+    terms_reviewed_on=date(2026, 12, 1),
+    access_notes=(
+        "Each item's nutrition table, price, bun choices and the extras, additions and removals "
+        "Grill'd's ordering app offers, for one named restaurant: read in a browser by opening each "
+        "product in the app a second apart (capture/grilld-ordering.js); no sign-in, nothing "
+        "ordered. Grill'd's terms restrict storing its content; the project owner decided on "
+        "2026-12-01 to use it anyway for this non-commercial project, credit Grill'd wherever it's "
+        "shown, and withdraw it on request (ADR 0010). Grill'd publishes no figures for single "
+        "ingredients, so add-ons and removals are offered with their price only."
+    ),
+    vendor=Vendor("grilld", "Grill'd", "restaurant_chain", "https://grilld.com.au"),
+    attribution=(
+        "Nutrition and prices from Grill'd's online ordering for the named restaurant. MetriMunch "
+        "isn't affiliated with or endorsed by Grill'd."
+    ),
+)
+
 GYG_ORDERING = SourceDefinition(
     slug="gyg-ordering-prices",
     name="Guzman y Gomez online ordering (prices)",
@@ -294,6 +319,7 @@ SOURCES = {
         GYG_NUTRITION,
         GYG_ORDERING,
         MAD_MEX_CALCULATOR,
+        GRILLD_ORDERING,
         ZAMBRERO_NUTRITION,
         ZAMBRERO_ORDERING,
         SUBWAY_NUTRITION,

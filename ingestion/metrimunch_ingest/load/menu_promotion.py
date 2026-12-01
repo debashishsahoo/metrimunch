@@ -252,8 +252,8 @@ def _write_fact(
         sql.SQL(
             """insert into public.nutrition_profiles ({subject}, basis, serving_quantity, serving_unit,
                  {nutrients}, source_document_id, source_locator, source_values, verification_status,
-                 derivation, last_verified_at, ingestion_run_id)
-               values (%s, %s, %s, %s, {placeholders}, %s, %s, %s, %s, %s, now(), %s)"""
+                 derivation, energy_kcal_is_derived, last_verified_at, ingestion_run_id)
+               values (%s, %s, %s, %s, {placeholders}, %s, %s, %s, %s, %s, %s, now(), %s)"""
         ).format(
             subject=sql.Identifier(subject),
             nutrients=sql.SQL(", ").join(sql.Identifier(name) for name in NUTRIENT_FIELDS),
@@ -270,6 +270,7 @@ def _write_fact(
             json.dumps(fact.source_values),
             fact.verification_status,
             json.dumps(fact.derivation) if fact.derivation else None,
+            fact.energy_kcal_is_derived,
             context.run_id,
         ),
     )

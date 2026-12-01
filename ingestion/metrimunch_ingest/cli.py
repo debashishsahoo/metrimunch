@@ -20,6 +20,8 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from metrimunch_ingest.adapters.base import MenuAdapter, NotThisSourceError
+from metrimunch_ingest.adapters.grilld.adapter import GrilldOrderingAdapter
+from metrimunch_ingest.adapters.grilld.importer import import_grilld_ordering
 from metrimunch_ingest.adapters.gyg.adapter import GygNutritionAdapter
 from metrimunch_ingest.adapters.gyg_ordering.importer import import_gyg_ordering
 from metrimunch_ingest.adapters.madmex.adapter import MadMexCalculatorAdapter
@@ -36,7 +38,11 @@ from metrimunch_ingest.sync import run_sync, write_summary
 from metrimunch_ingest.withdraw import UnknownSourceError, withdraw_source
 
 # Chain -> importer for its ordering-site snapshots (captured with capture/<chain>-ordering.js).
-ORDERING_IMPORTS = {"gyg": import_gyg_ordering, "subway": import_subway_ordering}
+ORDERING_IMPORTS = {
+    "gyg": import_gyg_ordering,
+    "subway": import_subway_ordering,
+    "grilld": import_grilld_ordering,
+}
 
 MENU_ADAPTERS: dict[str, MenuAdapter] = {
     adapter.source.slug: adapter
@@ -45,6 +51,7 @@ MENU_ADAPTERS: dict[str, MenuAdapter] = {
         ZambreroNutritionAdapter(),
         SubwayNutritionAdapter(),
         MadMexCalculatorAdapter(),
+        GrilldOrderingAdapter(),
     )
 }
 
