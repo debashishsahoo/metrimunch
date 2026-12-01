@@ -40,3 +40,13 @@
 @utility figures-tabular {
   font-variant-numeric: lining-nums tabular-nums;
 }
+
+/* The navigation progress bar slides across while a page loads. */
+@keyframes progress {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
+  }
+}

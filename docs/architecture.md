@@ -85,6 +85,23 @@ the rest. Targets are effective-dated (`core/diary/targets.ts`), so changing a g
 
 Guests' diaries live on the device and move into their account when they sign in ([0004](decisions/0004-local-first-guests.md)).
 
+## Offline and installing
+
+The app is an installable PWA (`apps/web/pwa.config.ts`, built by `vite-plugin-pwa`).
+
+- **The app itself** (scripts, styles, fonts, icons) is stored when it's installed, so it opens with no connection.
+  Each page's code is a separate chunk, loaded the first time the page is visited.
+- **Catalog data** is cached as it's viewed: the network is tried first, and the last copy is used offline. Only an
+  allowlist of public catalog tables is cached, and a request that embeds anything private (the admin page reads
+  sources with their schedules) is skipped, so nothing about an account is left on a shared device after sign-out. A
+  test pins the rule down (`src/app/pwa/cacheRule.test.ts`).
+- **The diary**: a guest's diary is on the device and works offline. An account's changes wait while offline and are
+  sent on reconnect, as long as the app stays open; the app says so when it happens.
+- **Updates** wait for the person to choose "Reload", so nothing they're in the middle of is lost.
+
+`npm run check:pwa -w apps/web` checks all of this in a real (headless) Chrome against the production build, and
+`npm run check:a11y -w apps/web` runs axe-core on the main pages at phone and desktop widths, in light and dark.
+
 ## How the optimiser searches
 
 `packages/core/src/optimiser/search.ts` is the entry point (`optimise(model, request)`).

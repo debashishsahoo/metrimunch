@@ -98,34 +98,36 @@ export function DaySummary({ totals, targets }: { totals: DayTotals; targets: Ta
 function SummaryRow({ row }: { row: Row }) {
   const share = progress(row.sum.value, row.target);
   const over = share !== null && share > 1;
+  // dt and dd sit directly in the div, as a description list expects; the
+  // meter is a second dd for the same term.
   return (
-    <div>
-      <div className="flex items-baseline justify-between gap-3 text-sm">
-        <dt className="font-medium">{row.label}</dt>
-        <dd>
-          <span className="font-semibold">
-            {row.sum.missing > 0 ? 'at least ' : ''}
-            {row.format(row.sum.value)}
-          </span>
-          {row.target !== null ? (
-            <span className="text-ink-muted"> of {row.format(row.target)}</span>
-          ) : null}
-        </dd>
-      </div>
+    <div className="grid grid-cols-[1fr_auto] items-baseline gap-x-3 text-sm">
+      <dt className="font-medium">{row.label}</dt>
+      <dd className="text-right">
+        <span className="font-semibold">
+          {row.sum.missing > 0 ? 'at least ' : ''}
+          {row.format(row.sum.value)}
+        </span>
+        {row.target !== null ? (
+          <span className="text-ink-muted"> of {row.format(row.target)}</span>
+        ) : null}
+      </dd>
       {share !== null ? (
-        <div
-          role="meter"
-          aria-label={`${row.label} against target`}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={Math.round(Math.min(share, 1) * 100)}
-          className="mt-1.5 h-2 overflow-hidden rounded-full bg-sunken"
-        >
+        <dd className="col-span-2 mt-1.5">
           <div
-            className={cn('h-full rounded-full', over && row.isLimit ? 'bg-beetroot' : row.tone)}
-            style={{ width: `${String(Math.min(share, 1) * 100)}%` }}
-          />
-        </div>
+            role="meter"
+            aria-label={`${row.label} against target`}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(Math.min(share, 1) * 100)}
+            className="h-2 overflow-hidden rounded-full bg-sunken"
+          >
+            <div
+              className={cn('h-full rounded-full', over && row.isLimit ? 'bg-beetroot' : row.tone)}
+              style={{ width: `${String(Math.min(share, 1) * 100)}%` }}
+            />
+          </div>
+        </dd>
       ) : null}
     </div>
   );

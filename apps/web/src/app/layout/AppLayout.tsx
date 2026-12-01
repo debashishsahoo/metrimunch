@@ -5,6 +5,9 @@ import { TopBar } from './TopBar';
 import { SiteFooter } from './SiteFooter';
 import { GuestDataMigration } from '@/diary/GuestDataMigration';
 import { CompareTray } from './CompareTray';
+import { NavigationProgress } from './NavigationProgress';
+import { OfflineBanner } from '@/app/pwa/OfflineBanner';
+import { UpdatePrompt } from '@/app/pwa/UpdatePrompt';
 
 /**
  * Phones get a top bar and a bottom tab bar within thumb reach. From the lg
@@ -13,6 +16,7 @@ import { CompareTray } from './CompareTray';
 export function AppLayout() {
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[15rem_1fr]">
+      <NavigationProgress />
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-control focus:bg-surface focus:px-4 focus:py-2"
@@ -21,6 +25,7 @@ export function AppLayout() {
       </a>
       <SideRail />
       <div className="flex min-h-dvh flex-col">
+        <OfflineBanner />
         <TopBar />
         <main
           id="main"
@@ -32,6 +37,7 @@ export function AppLayout() {
       </div>
       <CompareTray />
       <GuestDataMigration />
+      <UpdatePrompt />
       <BottomTabs />
       <ScrollRestoration />
     </div>

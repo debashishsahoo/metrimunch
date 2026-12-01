@@ -2,8 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { X } from 'lucide-react';
 import { useAuth } from '@/features/auth/useAuth';
-import { guestStore } from './hooks';
-import { migrateGuestData, type MigrationResult } from './migrateGuestData';
+import type { MigrationResult } from './migrateGuestData';
 
 type Notice = { kind: 'moved'; result: MigrationResult } | { kind: 'failed' };
 
@@ -22,7 +21,8 @@ export function GuestDataMigration() {
   useEffect(() => {
     if (!userId || attempted.current === userId) return;
     attempted.current = userId;
-    migrateGuestData(guestStore, userId)
+    import('./runGuestMigration')
+      .then(({ runGuestMigration }) => runGuestMigration(userId))
       .then((result) => {
         if (!result) return;
         setNotice({ kind: 'moved', result });

@@ -64,6 +64,38 @@ psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -c "update auth.use
 
 Sign out and in again so the new role is in your session.
 
+## Checking the built app
+
+The service worker only runs in a production build. With the local database running and data loaded:
+
+```bash
+npm run build -w apps/web
+```
+
+```bash
+npm run preview -w apps/web -- --port 5181
+```
+
+Then, in another terminal:
+
+```bash
+npm run check:pwa -w apps/web
+```
+
+```bash
+npm run check:a11y -w apps/web
+```
+
+Both drive Google Chrome headlessly with a throwaway profile (set `CHROME_PATH` if it isn't in `/Applications`). The
+embedded browser in some editors blocks service workers from reaching other origins, so test offline behaviour in a
+real browser.
+
+App icons are rendered from `public/favicon.svg` with `npm run icons -w apps/web` (needs `rsvg-convert`). The PNGs are
+committed.
+
+`npm audit` reports moderate advisories in Workbox's build-time file matching (`glob`, `minimatch`). They only affect
+the build reading our own files; the shipped app has none (`npm audit --omit=dev` is clean).
+
 ## Scheduled jobs
 
 | Workflow        | Runs              | Needs                                                                 |

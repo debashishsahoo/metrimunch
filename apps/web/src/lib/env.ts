@@ -1,22 +1,37 @@
-import { z } from 'zod';
-
 /**
  * Browser-visible configuration. Only the Supabase URL and the publishable
  * (anon) key belong here: both are safe to expose because row-level security
  * decides what they can reach. Service-role keys must never be added.
+ *
+ * Checked by hand rather than with a schema library: it's two values, and
+ * this code runs on every page load.
  */
-const envSchema = z.object({
-  VITE_SUPABASE_URL: z.url(),
-  VITE_SUPABASE_PUBLISHABLE_KEY: z.string().min(20),
-});
+export interface Env {
+  VITE_SUPABASE_URL: string;
+  VITE_SUPABASE_PUBLISHABLE_KEY: string;
+}
 
-export type Env = z.infer<typeof envSchema>;
+function isUrl(value: unknown): value is string {
+  if (typeof value !== 'string') return false;
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' || url.protocol === 'http:';
+  } catch {
+    return false;
+  }
+}
 
 export function readEnv(source: Record<string, unknown> = import.meta.env): Env {
-  const result = envSchema.safeParse(source);
-  if (!result.success) {
-    const missing = result.error.issues.map((issue) => issue.path.join('.')).join(', ');
-    throw new Error(`Missing or invalid environment variables: ${missing}. See .env.example.`);
+  const url = source.VITE_SUPABASE_URL;
+  const key = source.VITE_SUPABASE_PUBLISHABLE_KEY;
+  const missing = [
+    isUrl(url) ? null : 'VITE_SUPABASE_URL',
+    typeof key === 'string' && key.length >= 20 ? null : 'VITE_SUPABASE_PUBLISHABLE_KEY',
+  ].filter((name): name is string => name !== null);
+  if (missing.length > 0 || !isUrl(url) || typeof key !== 'string') {
+    throw new Error(
+      `Missing or invalid environment variables: ${missing.join(', ')}. See .env.example.`,
+    );
   }
-  return result.data;
+  return { VITE_SUPABASE_URL: url, VITE_SUPABASE_PUBLISHABLE_KEY: key };
 }

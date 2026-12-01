@@ -39,7 +39,7 @@ find, for example, the cheapest way to get 40 g of protein under 700 kcal at a b
 | Meal optimiser: exact branch-and-bound across every restaurant             | Built               |
 | Daily food diary: guest mode on the device, then moved into your account   | Built               |
 | Scheduled data refresh with an admin page and review queue                 | Built               |
-| Installable PWA with offline support                                       | Phase 9             |
+| Installable app that works offline (viewed items and the guest diary)      | Built               |
 
 ## Tech stack
 
@@ -117,7 +117,7 @@ See [docs/development.md](docs/development.md) for the full workflow.
 6. Diary: guest diary, saved meals, targets, account sync (done)
 7. Data sync: scheduled refreshes, rate limits, logs, admin view (done)
 8. Coverage: Subway, plus supermarket products, beer and cider via Open Food Facts (done)
-9. PWA and polish
+9. PWA and polish: installable, offline, pages load on demand, accessibility checked (done)
 10. Deployment and final review
 
 ## Data coverage

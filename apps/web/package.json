@@ -8,7 +8,10 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "check:pwa": "node scripts/check-pwa.mjs",
+    "check:a11y": "node scripts/check-a11y.mjs",
+    "icons": "sh scripts/generate-icons.sh"
   },
   "dependencies": {
     "@fontsource-variable/schibsted-grotesk": "5.3.0",
@@ -32,10 +35,13 @@
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.0",
+    "axe-core": "4.14.0",
     "fake-indexeddb": "6.2.8",
     "jsdom": "31.0.1",
+    "puppeteer-core": "25.17.0",
     "tailwindcss": "4.3.5",
     "vite": "8.4.0",
+    "vite-plugin-pwa": "2.0.0",
     "vitest": "5.1.2"
   }
 }

@@ -6,7 +6,10 @@ import { cn } from '@/lib/cn';
 
 export function SideRail() {
   return (
-    <aside className="sticky top-0 hidden h-dvh flex-col border-r border-line px-5 py-6 lg:flex">
+    <aside
+      aria-label="Site"
+      className="sticky top-0 hidden h-dvh flex-col border-r border-line px-5 py-6 lg:flex"
+    >
       <Link to="/" aria-label={`${brand.name} home`} className="rounded-control px-2 py-1">
         <Logo />
       </Link>

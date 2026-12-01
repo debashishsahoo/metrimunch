@@ -4,6 +4,7 @@
   "private": true,
   "description": "Pure domain logic for MetriMunch: units, nutrition, pricing and meal optimisation.",
   "type": "module",
+  "sideEffects": false,
   "exports": {
     ".": "./src/index.ts"
   },

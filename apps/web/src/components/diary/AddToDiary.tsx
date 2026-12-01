@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { BookPlus, Check } from 'lucide-react';
+import { useOnline } from '@/app/pwa/useOnline';
 import { Button } from '@/components/ui/Button';
 import { Sheet } from '@/components/ui/Sheet';
 import { describeDay, today } from '@/diary/dates';
@@ -26,9 +27,17 @@ export function AddToDiary({ summary, build, disabled = false, defaultSlot }: Ad
   const [slot, setSlot] = useState<MealSlot>(() => defaultSlot ?? slotForTime());
   const [date, setDate] = useState(today);
   const [added, setAdded] = useState<Placement | null>(null);
+  const [waiting, setWaiting] = useState(false);
+  const online = useOnline();
 
   return (
     <>
+      {waiting && !added ? (
+        <p role="status" className="text-sm font-medium text-ink-muted">
+          You’re offline. This will be added to your diary when you’re back online, as long as
+          MetriMunch stays open.
+        </p>
+      ) : null}
       {added ? (
         <p
           role="status"
@@ -50,7 +59,7 @@ export function AddToDiary({ summary, build, disabled = false, defaultSlot }: Ad
             Add again
           </button>
         </p>
-      ) : (
+      ) : waiting ? null : (
         <Button
           variant="secondary"
           disabled={disabled}
@@ -102,10 +111,16 @@ export function AddToDiary({ summary, build, disabled = false, defaultSlot }: Ad
               const placement = { date, slot };
               addEntries.mutate([build(placement)], {
                 onSuccess: () => {
+                  setWaiting(false);
                   setAdded(placement);
                   setOpen(false);
                 },
               });
+              if (!online && !isGuest) {
+                // The save waits for a connection; don't keep the sheet open meanwhile.
+                setWaiting(true);
+                setOpen(false);
+              }
             }}
           >
             Add to {slotLabels[slot].toLowerCase()}

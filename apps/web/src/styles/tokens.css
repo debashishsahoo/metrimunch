@@ -2,9 +2,8 @@
  * Design tokens. Values mirror config/brand.ts. Nutrient colours are used
  * consistently everywhere a nutrient appears, so people learn them once.
  *
- * Contrast (WCAG AA, checked against surface and paper): every text colour
- * clears 4.5:1 except --color-energy in light mode (3.5:1), which is for
- * large figures only, never body-size text.
+ * Contrast (WCAG AA, checked against surface, paper and sunken): every text
+ * colour clears 4.5:1, so any of them can be used at body size.
  */
 @theme {
   --font-sans: 'Schibsted Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
@@ -19,15 +18,15 @@
   --color-beetroot-strong: #85124a;
   --color-on-beetroot: #ffffff;
 
-  --color-protein: #0e7c74;
-  --color-energy: #c77700;
+  --color-protein: #0c736c;
+  --color-energy: #9c5c00;
   --color-carbs: #a8801f;
   --color-fat: #7a4e9e;
 
-  --color-trust-official: #0e7c74;
+  --color-trust-official: #0c736c;
   --color-trust-derived: #3b6ea8;
   --color-trust-manual: #56655f;
-  --color-trust-estimated: #b25e09;
+  --color-trust-estimated: #a35508;
   --color-trust-unavailable: #8a948f;
 
   --radius-card: 1.25rem;
@@ -44,7 +43,7 @@
   --color-line: #26372f;
   --color-ink: #e8efec;
   --color-ink-muted: #9db0a9;
-  --color-beetroot: #e0558f;
+  --color-beetroot: #e5679b;
   --color-beetroot-strong: #ec74a6;
   --color-on-beetroot: #1a0710;
 
