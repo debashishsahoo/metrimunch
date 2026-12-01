@@ -22,6 +22,7 @@ from pathlib import Path
 from metrimunch_ingest.adapters.base import MenuAdapter, NotThisSourceError
 from metrimunch_ingest.adapters.gyg.adapter import GygNutritionAdapter
 from metrimunch_ingest.adapters.gyg_ordering.importer import import_gyg_ordering
+from metrimunch_ingest.adapters.madmex.adapter import MadMexCalculatorAdapter
 from metrimunch_ingest.adapters.open_food_facts.client import OpenFoodFactsClient
 from metrimunch_ingest.adapters.subway.adapter import SubwayNutritionAdapter
 from metrimunch_ingest.adapters.subway_ordering.importer import import_subway_ordering
@@ -39,7 +40,12 @@ ORDERING_IMPORTS = {"gyg": import_gyg_ordering, "subway": import_subway_ordering
 
 MENU_ADAPTERS: dict[str, MenuAdapter] = {
     adapter.source.slug: adapter
-    for adapter in (GygNutritionAdapter(), ZambreroNutritionAdapter(), SubwayNutritionAdapter())
+    for adapter in (
+        GygNutritionAdapter(),
+        ZambreroNutritionAdapter(),
+        SubwayNutritionAdapter(),
+        MadMexCalculatorAdapter(),
+    )
 }
 
 

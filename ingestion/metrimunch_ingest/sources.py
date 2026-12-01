@@ -144,6 +144,29 @@ OPEN_FOOD_FACTS = SourceDefinition(
     ),
 )
 
+MAD_MEX_CALCULATOR = SourceDefinition(
+    slug="mad-mex-nutrition-calculator",
+    name="Mad Mex Nutritional Calculator (Australia)",
+    source_type="official_webpage",
+    homepage_url="https://www.madmex.com.au/nutritioncalculator/",
+    access_method="manual",
+    access_allowed=True,
+    terms_url="https://www.madmex.com.au/terms-conditions/",
+    terms_reviewed_on=date(2026, 12, 1),
+    access_notes=(
+        "Each menu item's standard ingredients and every ingredient's per-serve values, read from "
+        "the calculator page in a browser (capture/madmex-calculator.js); no extra requests. Mad "
+        "Mex's terms prohibit data mining; the project owner decided on 2026-12-01 to use the "
+        "published figures anyway for this non-commercial project, credit Mad Mex wherever "
+        "they're shown, and withdraw them on request (ADR 0010)."
+    ),
+    vendor=Vendor("mad-mex", "Mad Mex", "restaurant_chain", "https://www.madmex.com.au"),
+    attribution=(
+        "Nutrition figures from Mad Mex's Nutritional Calculator. MetriMunch isn't affiliated "
+        "with or endorsed by Mad Mex."
+    ),
+)
+
 GYG_ORDERING = SourceDefinition(
     slug="gyg-ordering-prices",
     name="Guzman y Gomez online ordering (prices)",
@@ -221,6 +244,7 @@ SOURCES = {
     for source in (
         GYG_NUTRITION,
         GYG_ORDERING,
+        MAD_MEX_CALCULATOR,
         ZAMBRERO_NUTRITION,
         ZAMBRERO_ORDERING,
         SUBWAY_NUTRITION,
