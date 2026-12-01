@@ -1,5 +1,6 @@
 import { ChevronRight } from 'lucide-react';
 import { Link } from 'react-router';
+import { VendorMark } from '@/components/brand/VendorMark';
 import { storeName, useRestaurants, type Restaurant } from './api';
 
 /**
@@ -52,7 +53,7 @@ function RestaurantCard({
       to={`/restaurants/${restaurant.slug}`}
       className="group flex min-h-24 items-center gap-4 rounded-card bg-surface p-4 shadow-raised transition-shadow hover:ring-2 hover:ring-line"
     >
-      <Monogram name={restaurant.name} />
+      <VendorMark slug={restaurant.slug} name={restaurant.name} />
       <div className="min-w-0 flex-1">
         <Heading className="text-lg leading-tight font-bold tracking-tight group-hover:text-beetroot">
           {restaurant.name}
@@ -66,23 +67,5 @@ function RestaurantCard({
       </div>
       <ChevronRight aria-hidden className="size-5 shrink-0 text-ink-muted" />
     </Link>
-  );
-}
-
-/** Initials in a tile; brand logos aren't ours to use. */
-function Monogram({ name }: { name: string }) {
-  const initials = name
-    .split(/\s+/)
-    .filter((word) => /^[A-Z]/.test(word))
-    .map((word) => word[0])
-    .join('')
-    .slice(0, 3);
-  return (
-    <span
-      aria-hidden
-      className="grid size-14 shrink-0 place-items-center rounded-control bg-beetroot/10 text-lg font-extrabold tracking-tight text-beetroot"
-    >
-      {initials || name.slice(0, 1)}
-    </span>
   );
 }

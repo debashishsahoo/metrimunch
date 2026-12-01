@@ -10,6 +10,7 @@ const sighting = (overrides: Partial<PriceSighting>): PriceSighting => ({
   firstSeenAt: '2026-11-01T00:00:00Z',
   lastSeenAt: '2026-11-29T00:00:00Z',
   status: 'manually_collected',
+  vendorSlug: 'sample-grocer',
   vendorName: 'Sample Grocer',
   locationName: 'Carlton',
   sourceDocumentId: 'doc',

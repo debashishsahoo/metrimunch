@@ -4,6 +4,7 @@ import { Search } from 'lucide-react';
 import type { CatalogEntry } from '@/catalog/types';
 import { DetailError, DetailLoading, DetailNotFound } from '@/components/catalog/DetailStates';
 import { formatCents, formatDate, formatNumber } from '@/lib/format';
+import { VendorMark } from '@/components/brand/VendorMark';
 import { storeName, useRestaurantMenu, type MenuSection } from './api';
 
 export function RestaurantMenuPage() {
@@ -38,7 +39,10 @@ export function RestaurantMenuPage() {
             Restaurants
           </Link>
         </p>
-        <h1 className="mt-1 text-3xl font-extrabold tracking-[-0.03em] lg:text-4xl">{name}</h1>
+        <div className="mt-2 flex items-center gap-4">
+          <VendorMark slug={menu.data.slug} name={name} />
+          <h1 className="text-3xl font-extrabold tracking-[-0.03em] lg:text-4xl">{name}</h1>
+        </div>
         <p className="mt-2 max-w-prose text-ink-muted">
           Choose an item to see its macros, then change it to suit you: the totals update as you go.
           {priceLocationName

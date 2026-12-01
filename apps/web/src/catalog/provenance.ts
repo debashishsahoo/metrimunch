@@ -33,7 +33,7 @@ export async function fetchSourceDocuments(ids: string[]): Promise<Map<string, S
 type PriceSubject = 'product_variant_id' | 'menu_item_variant_id' | 'modifier_option_id';
 
 const priceColumns =
-  'id, subject_id, price_cents, channel, is_promotion, promotion_label, first_seen_at, last_seen_at, verification_status, source_document_id, vendor:vendors!inner(name), location:vendor_locations(name)';
+  'id, subject_id, price_cents, channel, is_promotion, promotion_label, first_seen_at, last_seen_at, verification_status, source_document_id, vendor:vendors!inner(slug, name), location:vendor_locations(name)';
 
 /** Every recorded price period for the given subjects, newest first. */
 export async function fetchPriceHistory(
@@ -77,7 +77,7 @@ interface PriceRow {
   last_seen_at: string;
   verification_status: VerificationStatus;
   source_document_id: string;
-  vendor: { name: string };
+  vendor: { slug: string; name: string };
   location: { name: string } | null;
 }
 
@@ -95,6 +95,7 @@ function groupBySubject(rows: PriceRow[]): Map<string, PriceSighting[]> {
       firstSeenAt: row.first_seen_at,
       lastSeenAt: row.last_seen_at,
       status: row.verification_status,
+      vendorSlug: row.vendor.slug,
       vendorName: row.vendor.name,
       locationName: row.location?.name ?? null,
       sourceDocumentId: row.source_document_id,

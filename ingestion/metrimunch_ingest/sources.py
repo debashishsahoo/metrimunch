@@ -266,6 +266,7 @@ def _retailer_listing(
     slug: str, name: str, vendor: Vendor, homepage: str, terms: str
 ) -> SourceDefinition:
     """A retailer's own website, read product by product in a browser like a shopper would."""
+    owner = name if name.endswith("'s") else f"{name}'s"  # "Dan Murphy's website", not "Murphy's's"
     return SourceDefinition(
         slug=slug,
         name=f"{name} website (prices)",
@@ -276,7 +277,7 @@ def _retailer_listing(
         terms_url=terms,
         terms_reviewed_on=date(2026, 12, 1),
         access_notes=(
-            f"Shelf prices read from {name}'s public search and product pages in a browser, one "
+            f"Shelf prices read from {owner} public search and product pages in a browser, one "
             "search at a time, and entered as a price sheet; no sign-in, nothing bought, none of "
             "the site's internal data services called. The retailer's terms restrict copying or "
             "automated access; the project owner decided on 2026-12-01 to record a small curated "
@@ -284,7 +285,7 @@ def _retailer_listing(
             "shown, and withdraw them on request (ADR 0010)."
         ),
         vendor=vendor,
-        attribution=f"Prices from {name}'s website. MetriMunch isn't affiliated with or endorsed by {name}.",
+        attribution=f"Prices from {owner} website. MetriMunch isn't affiliated with or endorsed by {name}.",
     )
 
 

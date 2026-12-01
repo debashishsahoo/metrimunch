@@ -1,4 +1,5 @@
 import { channelLabels, type PriceSighting } from '@/catalog/prices';
+import { VendorMark } from '@/components/brand/VendorMark';
 import { formatCents, formatDate } from '@/lib/format';
 import { TrustNote } from './TrustNote';
 
@@ -14,11 +15,9 @@ export function PriceList({ prices }: { prices: PriceSighting[] }) {
   return (
     <ul className="divide-y divide-line">
       {prices.map((price) => (
-        <li
-          key={price.id}
-          className="flex items-start justify-between gap-4 py-3 first:pt-0 last:pb-0"
-        >
-          <div className="min-w-0">
+        <li key={price.id} className="flex items-start gap-3 py-3 first:pt-0 last:pb-0">
+          <VendorMark slug={price.vendorSlug} name={price.vendorName} size="sm" />
+          <div className="min-w-0 flex-1">
             <p className="font-semibold">{price.locationName ?? price.vendorName}</p>
             <p className="text-sm text-ink-muted">
               {channelLabels[price.channel]}
