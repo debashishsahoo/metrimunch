@@ -144,10 +144,34 @@ OPEN_FOOD_FACTS = SourceDefinition(
     ),
 )
 
+GYG_ORDERING = SourceDefinition(
+    slug="gyg-ordering-prices",
+    name="Guzman y Gomez online ordering (prices)",
+    source_type="official_ordering",
+    homepage_url="https://order.guzmanygomez.com.au",
+    access_method="manual",
+    access_allowed=True,
+    terms_url="https://www.guzmanygomez.com.au/terms-conditions/",
+    terms_reviewed_on=date(2026, 12, 1),
+    access_notes=(
+        "Prices for one named store, read from the menu the ordering site had already loaded in a "
+        "browser (capture/gyg-ordering.js); no extra requests, no sign-in, nothing ordered. GYG's "
+        "terms (cl. 5.2(g)) prohibit software extraction from the site; the project owner decided "
+        "on 2026-12-01 to collect store prices anyway for this non-commercial project, credit GYG "
+        "wherever they're shown, and withdraw them on request (ADR 0010). Captured at most monthly."
+    ),
+    vendor=GYG_NUTRITION.vendor,
+    attribution=(
+        "Prices from Guzman y Gomez's online ordering for the named store. MetriMunch isn't "
+        "affiliated with or endorsed by Guzman y Gomez."
+    ),
+)
+
 SOURCES = {
     source.slug: source
     for source in (
         GYG_NUTRITION,
+        GYG_ORDERING,
         ZAMBRERO_NUTRITION,
         SUBWAY_NUTRITION,
         MANUAL_PRICES,

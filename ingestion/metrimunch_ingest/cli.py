@@ -2,6 +2,7 @@
 
     python -m metrimunch_ingest run gyg-nutrition-guide --file downloads/guide.pdf --url https://...
     python -m metrimunch_ingest import-prices prices/gyg-melbourne.csv
+    python -m metrimunch_ingest import-ordering-prices gyg downloads/gyg-ordering-260-flinders.json
     python -m metrimunch_ingest sources
     python -m metrimunch_ingest sync --summary sync-summary.json
 
@@ -20,6 +21,7 @@ from pathlib import Path
 
 from metrimunch_ingest.adapters.base import MenuAdapter, NotThisSourceError
 from metrimunch_ingest.adapters.gyg.adapter import GygNutritionAdapter
+from metrimunch_ingest.adapters.gyg_ordering.importer import import_gyg_ordering
 from metrimunch_ingest.adapters.open_food_facts.client import OpenFoodFactsClient
 from metrimunch_ingest.adapters.subway.adapter import SubwayNutritionAdapter
 from metrimunch_ingest.adapters.zambrero.adapter import ZambreroNutritionAdapter
@@ -60,6 +62,13 @@ def main(argv: list[str] | None = None) -> int:
         "import-prices", help="Import manually collected prices from a CSV."
     )
     prices.add_argument("file", type=Path)
+
+    ordering = commands.add_parser(
+        "import-ordering-prices",
+        help="Import one store's prices from an ordering-site snapshot (see capture/).",
+    )
+    ordering.add_argument("chain", choices=["gyg"])
+    ordering.add_argument("file", type=Path)
 
     sync = commands.add_parser(
         "sync", help="Refresh every source that's due, or flag it for a manual refresh."
@@ -115,6 +124,19 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "sync":
         return run_sync_command(database_url, args)
+
+    if args.command == "import-ordering-prices":
+        imported = import_gyg_ordering(database_url, args.file)
+        result = imported.recorded
+        print(
+            f"{result.recorded} prices recorded, {len(result.errors)} rejected, "
+            f"{len(imported.mapping.unmatched)} not on the ordering menu"
+        )
+        for line in imported.mapping.unmatched:
+            print(f"  unmatched {line}")
+        for error in result.errors:
+            print(f"  {error}", file=sys.stderr)
+        return 1 if result.errors else 0
 
     if args.command == "withdraw":
         try:
