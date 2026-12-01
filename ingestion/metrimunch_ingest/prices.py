@@ -100,9 +100,11 @@ def import_price_csv(
         Observation(f"line {line_number}", row, _location_from_csv(row, raw))
         for line_number, row, raw in rows
     ]
-    # Prices read off a chain's own ordering site are its official prices, however they were copied.
+    # Prices read off the seller's own site are its official prices, however they were copied.
     verification: Verification = (
-        "official" if source.source_type == "official_ordering" else "manually_collected"
+        "official"
+        if source.source_type in ("official_ordering", "retailer_listing")
+        else "manually_collected"
     )
     result = record_prices(database_url, source, document, observations, verification)
     result.errors[:0] = parse_errors

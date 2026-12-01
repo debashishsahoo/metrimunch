@@ -236,8 +236,57 @@ SUBWAY_ORDERING = SourceDefinition(
     ),
 )
 
+
+def _retailer_listing(
+    slug: str, name: str, vendor: Vendor, homepage: str, terms: str
+) -> SourceDefinition:
+    """A retailer's own website, read product by product in a browser like a shopper would."""
+    return SourceDefinition(
+        slug=slug,
+        name=f"{name} website (prices)",
+        source_type="retailer_listing",
+        homepage_url=homepage,
+        access_method="manual",
+        access_allowed=True,
+        terms_url=terms,
+        terms_reviewed_on=date(2026, 12, 1),
+        access_notes=(
+            f"Shelf prices read from {name}'s public search and product pages in a browser, one "
+            "search at a time, and entered as a price sheet; no sign-in, nothing bought, none of "
+            "the site's internal data services called. The retailer's terms restrict copying or "
+            "automated access; the project owner decided on 2026-12-01 to record a small curated "
+            f"set of prices anyway for this non-commercial project, credit {name} wherever they're "
+            "shown, and withdraw them on request (ADR 0010)."
+        ),
+        vendor=vendor,
+        attribution=f"Prices from {name}'s website. MetriMunch isn't affiliated with or endorsed by {name}.",
+    )
+
+
+WOOLWORTHS_LISTING = _retailer_listing(
+    "woolworths-website-prices",
+    "Woolworths",
+    Vendor("woolworths", "Woolworths", "supermarket", "https://www.woolworths.com.au"),
+    "https://www.woolworths.com.au",
+    "https://www.woolworths.com.au/shop/discover/about-us/terms-and-conditions",
+)
+COLES_LISTING = _retailer_listing(
+    "coles-website-prices",
+    "Coles",
+    Vendor("coles", "Coles", "supermarket", "https://www.coles.com.au"),
+    "https://www.coles.com.au",
+    "https://www.coles.com.au/terms-and-conditions",
+)
+DAN_MURPHYS_LISTING = _retailer_listing(
+    "dan-murphys-website-prices",
+    "Dan Murphy's",
+    Vendor("dan-murphys", "Dan Murphy's", "liquor_retailer", "https://www.danmurphys.com.au"),
+    "https://www.danmurphys.com.au",
+    "https://www.danmurphys.com.au/help/info/terms-and-conditions",
+)
+
 # Source types whose documents are price sheets.
-PRICE_SOURCE_TYPES = {"official_ordering", "manual_entry"}
+PRICE_SOURCE_TYPES = {"official_ordering", "retailer_listing", "manual_entry"}
 
 SOURCES = {
     source.slug: source
@@ -251,5 +300,8 @@ SOURCES = {
         SUBWAY_ORDERING,
         MANUAL_PRICES,
         OPEN_FOOD_FACTS,
+        WOOLWORTHS_LISTING,
+        COLES_LISTING,
+        DAN_MURPHYS_LISTING,
     )
 }

@@ -34,15 +34,16 @@ terms prohibit automated access, its data is collected manually or not at all.
 
 Current decisions:
 
-| Source          | Terms                                                                                                    | Decision                                                                                                     |
-| --------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| Guzman y Gomez  | cl. 5.2(g) prohibits scraping or extracting information with software                                    | Guide downloaded by hand; prices entered by hand                                                             |
-| Zambrero        | cl. 8.4(e) doesn't authorise systematic downloading or scraping                                          | Guide downloaded by hand; prices entered by hand                                                             |
-| ALDI            | Prohibits access by automated means                                                                      | Manual only                                                                                                  |
-| Subway (AU)     | Section 6 prohibits robots and scrapers, and copying or republishing content                             | Guide downloaded by hand (its host doesn't answer non-browser requests) and parsed locally                   |
-| Mad Mex         | cl. 7.1(c) prohibits data mining; content may not be copied or reproduced                                | Not collected: the nutrition calculator is the only source, and copying it either way breaches the terms     |
-| Grill'd         | Content may not be stored in any electronic retrieval system                                             | Not collected: no per-item nutrition is published anyway                                                     |
-| Open Food Facts | Open Database License: attribution and share-alike; API limits 15 product reads and 10 searches a minute | Automated: a curated list of barcodes, read politely; stored as `third_party` with each product's page cited |
+| Source                          | Terms                                                                                                    | Decision                                                                                                      |
+| ------------------------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Guzman y Gomez                  | cl. 5.2(g) prohibits scraping or extracting information with software                                    | Guide downloaded by hand; store prices captured from the ordering page in a browser (decision 0010)           |
+| Zambrero                        | cl. 8.4(e) doesn't authorise systematic downloading or scraping                                          | Guide downloaded by hand; store prices read off the ordering site and entered as a sheet (decision 0010)      |
+| ALDI                            | Prohibits access by automated means                                                                      | Manual only                                                                                                   |
+| Woolworths, Coles, Dan Murphy's | Restrict copying and automated access                                                                    | Shelf prices for the curated list read from public search and product pages, one at a time (decision 0010)    |
+| Subway (AU)                     | Section 6 prohibits robots and scrapers, and copying or republishing content                             | Guide downloaded by hand; store prices read from its ordering pages in a browser (decision 0010)              |
+| Mad Mex                         | cl. 7.1(c) prohibits data mining; content may not be copied or reproduced                                | Calculator values captured from the page in a browser (decision 0010); prices not yet (store list won't load) |
+| Grill'd                         | Content may not be stored in any electronic retrieval system                                             | Not collected: no per-item nutrition is published anyway                                                      |
+| Open Food Facts                 | Open Database License: attribution and share-alike; API limits 15 product reads and 10 searches a minute | Automated: a curated list of barcodes, read politely; stored as `third_party` with each product's page cited  |
 
 Open Food Facts data is crowd-sourced, so it's marked third-party everywhere it appears, checked by the same validation
 rules as official sources, and credited on every page that uses it. Under the ODbL, the Open Food Facts-derived part

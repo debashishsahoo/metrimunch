@@ -172,6 +172,25 @@ Start from `ingestion/templates/prices.csv`. One row per price seen:
 | `observed_on`                                  | `2026-11-30`                                                      | the date the price was seen                      |
 
 Unchanged prices extend the existing price period; a change of more than 40% is imported but flagged for review.
+Options can cost `0.00` (a free change); items and products can't. `--source` names where the prices were read: a
+chain's ordering site or a retailer's website makes them `official`, the default is "recorded by hand".
+
+## Ordering-site prices
+
+Each chain's prices are for one named store (Melbourne CBD for now; decision 0010), captured in a browser with a
+script from `ingestion/capture/` and saved to `downloads/`:
+
+| Chain   | Capture                                                                     | Import                                           |
+| ------- | --------------------------------------------------------------------------- | ------------------------------------------------ |
+| GYG     | `gyg-ordering.js` on the store's menu page: what the page already loaded    | `import-ordering-prices gyg <file>`              |
+| Subway  | `subway-ordering.js` on the menu page: each product page, a second apart    | `import-ordering-prices subway <file>`           |
+| Mad Mex | `madmex-calculator.js` on the Nutritional Calculator (nutrition, not price) | `run mad-mex-nutrition-calculator --file <file>` |
+
+The import matches the ordering site's menu to our items. The standard build's price is the base; a filling or heat
+choice costs the difference it makes; extras cost what the site charges for them. Anything without a clear match is
+listed as unmatched rather than guessed (GYG's breakfast menu only shows in the morning, for example).
+
+Zambrero, Woolworths, Coles and Dan Murphy's prices are price sheets (above) read off their sites by hand.
 
 ## Tests
 

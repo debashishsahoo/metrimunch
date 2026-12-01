@@ -58,7 +58,37 @@ python -m metrimunch_ingest run subway-nutrition-guide --file downloads/subway-n
 ```
 
 ```bash
+python -m metrimunch_ingest run mad-mex-nutrition-calculator --file downloads/madmex-calculator-2026-12-01.json --url "https://www.madmex.com.au/nutritioncalculator/"
+```
+
+```bash
 python -m metrimunch_ingest sync --source open-food-facts --force
+```
+
+Then the prices (the snapshots and sheets in `downloads/`, captured as described in `ingestion.md`):
+
+```bash
+python -m metrimunch_ingest import-ordering-prices gyg downloads/gyg-ordering-260-flinders-2026-12-01.json
+```
+
+```bash
+python -m metrimunch_ingest import-ordering-prices subway downloads/subway-ordering-339-swanston-2026-12-01.json
+```
+
+```bash
+python -m metrimunch_ingest import-prices downloads/zambrero-prices-103-elizabeth-2026-12-01.csv --source zambrero-ordering-prices
+```
+
+```bash
+python -m metrimunch_ingest import-prices downloads/woolworths-prices-2026-12-01.csv --source woolworths-website-prices
+```
+
+```bash
+python -m metrimunch_ingest import-prices downloads/coles-prices-2026-12-01.csv --source coles-website-prices
+```
+
+```bash
+python -m metrimunch_ingest import-prices downloads/dan-murphys-prices-2026-12-01.csv --source dan-murphys-website-prices
 ```
 
 The last one reads about 70 products politely, so it takes around five minutes.
