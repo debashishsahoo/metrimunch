@@ -37,7 +37,7 @@ find, for example, the cheapest way to get 40 g of protein under 700 kcal at a b
 | Nutrition for any amount (serves, grams or millilitres)                    | Built               |
 | Value metrics (protein per dollar, cost per 10 g protein, price per 100 g) | Built               |
 | Meal optimiser: exact branch-and-bound across every restaurant             | Built               |
-| Daily food diary, guest mode and account sync                              | Phase 6             |
+| Daily food diary: guest mode on the device, then moved into your account   | Built               |
 | Scheduled, admin-controlled data refresh                                   | Phase 7             |
 | Installable PWA with offline support                                       | Phase 9             |
 
@@ -114,7 +114,7 @@ See [docs/development.md](docs/development.md) for the full workflow.
 3. Data ingestion: Python pipeline, official PDF adapters, validation and review (done)
 4. Calculations: customisation, modifier pricing, comparisons (done)
 5. Optimiser: exact branch-and-bound, cross-restaurant results, completeness presets (done)
-6. Diary: guest diary, saved meals, targets, account sync
+6. Diary: guest diary, saved meals, targets, account sync (done)
 7. Data sync: scheduled refreshes, rate limits, logs, admin view
 8. Coverage: more restaurants, supermarket products, beer and cider
 9. PWA and polish

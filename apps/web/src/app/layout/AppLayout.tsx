@@ -3,6 +3,7 @@ import { BottomTabs } from './BottomTabs';
 import { SideRail } from './SideRail';
 import { TopBar } from './TopBar';
 import { SiteFooter } from './SiteFooter';
+import { GuestDataMigration } from '@/diary/GuestDataMigration';
 import { CompareTray } from './CompareTray';
 
 /**
@@ -30,6 +31,7 @@ export function AppLayout() {
         <SiteFooter />
       </div>
       <CompareTray />
+      <GuestDataMigration />
       <BottomTabs />
       <ScrollRestoration />
     </div>

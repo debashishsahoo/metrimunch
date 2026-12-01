@@ -1,8 +1,8 @@
-import { useEffect, useRef, type SubmitEvent } from 'react';
-import { X } from 'lucide-react';
+import type { SubmitEvent } from 'react';
 import { useCatalogFacets } from '@/catalog/facets';
 import type { CatalogFilters } from '@/catalog/filters';
 import { Button } from '@/components/ui/Button';
+import { Sheet } from '@/components/ui/Sheet';
 
 interface FilterSheetProps {
   open: boolean;
@@ -11,20 +11,9 @@ interface FilterSheetProps {
   onClose: () => void;
 }
 
-/**
- * A native <dialog> gives focus trapping, Escape to close and a proper modal
- * role for free. On phones it sits at the bottom, within thumb reach.
- */
+/** Price, nutrition, restaurant and category filters for Explore. */
 export function FilterSheet({ open, filters, onApply, onClose }: FilterSheetProps) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
   const facets = useCatalogFacets();
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    if (open && !dialog.open) dialog.showModal();
-    if (!open && dialog.open) dialog.close();
-  }, [open]);
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -45,94 +34,66 @@ export function FilterSheet({ open, filters, onApply, onClose }: FilterSheetProp
   );
 
   return (
-    <dialog
-      ref={dialogRef}
-      aria-labelledby="filters-title"
-      onClose={onClose}
-      onClick={(event) => {
-        if (event.target === dialogRef.current) onClose();
-      }}
-      className="m-0 mt-auto w-full max-w-none rounded-t-card bg-surface p-0 text-ink backdrop:bg-ink/40 sm:m-auto sm:max-w-md sm:rounded-card"
-    >
-      {/* Remount the form each time it opens so it shows the current filters. */}
-      {open ? (
-        <form
-          onSubmit={handleSubmit}
-          className="px-5 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))]"
-        >
-          <div className="flex items-center justify-between">
-            <h2 id="filters-title" className="text-xl font-extrabold tracking-tight">
-              Filters
-            </h2>
-            <button
-              type="button"
-              aria-label="Close filters"
-              onClick={onClose}
-              className="grid size-10 place-items-center rounded-full text-ink-muted hover:bg-sunken"
-            >
-              <X aria-hidden className="size-5" />
-            </button>
-          </div>
-
-          <div className="mt-4 grid grid-cols-2 gap-3">
-            <NumberField
-              name="maxPrice"
-              label="Max price per serve ($)"
-              step="0.5"
-              defaultValue={filters.maxPrice === undefined ? '' : String(filters.maxPrice / 100)}
-            />
-            <NumberField
-              name="maxKcal"
-              label="Max energy (kcal)"
-              step="10"
-              defaultValue={filters.maxKcal === undefined ? '' : String(filters.maxKcal)}
-            />
-            <NumberField
-              name="minProtein"
-              label="Min protein (g)"
-              step="1"
-              defaultValue={filters.minProtein === undefined ? '' : String(filters.minProtein)}
-            />
-          </div>
-
-          {filters.kind === undefined || filters.kind === 'restaurant' ? (
-            <SelectField
-              name="vendor"
-              label="Restaurant"
-              defaultValue={filters.vendor ?? ''}
-              options={facets.data?.vendors ?? []}
-              emptyLabel="Any restaurant"
-            />
-          ) : null}
-          <SelectField
-            name="category"
-            label="Category"
-            defaultValue={filters.category ?? ''}
-            options={categories}
-            emptyLabel="Any category"
+    <Sheet open={open} title="Filters" onClose={onClose}>
+      <form onSubmit={handleSubmit}>
+        <div className="grid grid-cols-2 gap-3">
+          <NumberField
+            name="maxPrice"
+            label="Max price per serve ($)"
+            step="0.5"
+            defaultValue={filters.maxPrice === undefined ? '' : String(filters.maxPrice / 100)}
           />
+          <NumberField
+            name="maxKcal"
+            label="Max energy (kcal)"
+            step="10"
+            defaultValue={filters.maxKcal === undefined ? '' : String(filters.maxKcal)}
+          />
+          <NumberField
+            name="minProtein"
+            label="Min protein (g)"
+            step="1"
+            defaultValue={filters.minProtein === undefined ? '' : String(filters.minProtein)}
+          />
+        </div>
 
-          <div className="mt-6 grid grid-cols-2 gap-3">
-            <Button
-              variant="secondary"
-              onClick={() => {
-                onApply({
-                  vendor: undefined,
-                  category: undefined,
-                  maxPrice: undefined,
-                  maxKcal: undefined,
-                  minProtein: undefined,
-                });
-                onClose();
-              }}
-            >
-              Clear all
-            </Button>
-            <Button type="submit">Show results</Button>
-          </div>
-        </form>
-      ) : null}
-    </dialog>
+        {filters.kind === undefined || filters.kind === 'restaurant' ? (
+          <SelectField
+            name="vendor"
+            label="Restaurant"
+            defaultValue={filters.vendor ?? ''}
+            options={facets.data?.vendors ?? []}
+            emptyLabel="Any restaurant"
+          />
+        ) : null}
+        <SelectField
+          name="category"
+          label="Category"
+          defaultValue={filters.category ?? ''}
+          options={categories}
+          emptyLabel="Any category"
+        />
+
+        <div className="mt-6 grid grid-cols-2 gap-3">
+          <Button
+            variant="secondary"
+            onClick={() => {
+              onApply({
+                vendor: undefined,
+                category: undefined,
+                maxPrice: undefined,
+                maxKcal: undefined,
+                minProtein: undefined,
+              });
+              onClose();
+            }}
+          >
+            Clear all
+          </Button>
+          <Button type="submit">Show results</Button>
+        </div>
+      </form>
+    </Sheet>
   );
 }
 

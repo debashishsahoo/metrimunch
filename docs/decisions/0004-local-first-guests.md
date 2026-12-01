@@ -19,3 +19,13 @@ stay disabled.
   CAPTCHA against sign-up abuse.
 - Guest data is validated twice, by Zod on load and by database constraints on upload.
 - Guest data lives only on one device until sign-up, and the UI says so.
+
+## How it's built
+
+- `apps/web/src/diary/store/` has one interface (`DiaryStore`) with two implementations: `LocalDiaryStore` on
+  IndexedDB for guests and `RemoteDiaryStore` on Supabase for accounts. Pages only use the interface.
+- Every record read from IndexedDB is checked against the Zod schemas in `diary/model.ts`; anything that fails is
+  skipped rather than trusted.
+- `migrateGuestData` runs once when someone signs in. It uploads custom foods first (entries refer to them), clears
+  links to catalog items that no longer exist (the entry keeps its snapshot), never overwrites targets already in the
+  account, and only clears the device after every upload succeeds.

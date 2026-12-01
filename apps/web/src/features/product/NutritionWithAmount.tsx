@@ -1,6 +1,8 @@
 import { useState } from 'react';
-import { nutrientsForAmount, type Amount } from '@metrimunch/core';
+import { emptyNutrients, nutrientsForAmount, type Amount } from '@metrimunch/core';
 import { NutritionPanel } from '@/components/catalog/NutritionPanel';
+import { AddToDiary } from '@/components/diary/AddToDiary';
+import { entryFromServing } from '@/diary/logging';
 import { formatNumber, formatQuantity } from '@/lib/format';
 import type { ProductDetail } from './api';
 
@@ -14,6 +16,15 @@ export function NutritionWithAmount({ detail }: { detail: ProductDetail }) {
   const measuredIn = serving && serving.unit !== 'each' ? serving.unit : null;
 
   const scaled = detail.perServing ? nutrientsForAmount(detail.perServing, serving, amount) : null;
+  // The diary counts serves; a weight or volume is converted using the serve size.
+  const serves =
+    'serves' in amount
+      ? amount.serves
+      : serving && serving.unit === amount.unit && serving.quantity > 0
+        ? amount.quantity / serving.quantity
+        : null;
+  const pricePerServingCents =
+    detail.packs.find((pack) => pack.isCurrent)?.pricePerServingCents ?? null;
   const label =
     'serves' in amount
       ? amount.serves === 1
@@ -68,6 +79,29 @@ export function NutritionWithAmount({ detail }: { detail: ProductDetail }) {
         per100={detail.per100}
         per100Label={`Per 100 ${detail.per100Unit}`}
       />
+      <div className="mt-4">
+        <AddToDiary
+          {...(detail.alcohol ? { defaultSlot: 'drink' as const } : {})}
+          summary={`${detail.name}, ${label.replace(/^(For|Per) /, '').toLowerCase()}`}
+          disabled={!detail.perServing || !detail.nutritionStatus || serves === null || serves <= 0}
+          build={(placement) =>
+            entryFromServing(
+              placement,
+              {
+                kind: 'product',
+                variantId: detail.variantId,
+                itemName: detail.name,
+                perServing: detail.perServing ?? emptyNutrients(),
+                serving,
+                pricePerServingCents,
+                abvPercent: detail.alcohol?.abvPercent ?? null,
+                status: detail.nutritionStatus ?? 'unverified',
+              },
+              serves ?? 1,
+            )
+          }
+        />
+      </div>
     </>
   );
 }

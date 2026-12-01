@@ -14,3 +14,6 @@ export * from './optimiser/request';
 export * from './optimiser/objectives';
 export * from './optimiser/explain';
 export * from './optimiser/search';
+export * from './diary/snapshot';
+export * from './diary/day';
+export * from './diary/targets';

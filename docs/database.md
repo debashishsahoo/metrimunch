@@ -15,6 +15,7 @@ Postgres 17 on Supabase. The schema is defined entirely in `supabase/migrations/
 | `…120800_optimisation_cache`      | cached optimiser results and invalidation triggers                                          |
 | `…120900_user_data`               | profiles, preferences, targets, custom foods, saved meals, diary, favourites                |
 | `…20261130090000_catalog_entries` | `catalog_entries` and `catalog_facets` views for browsing and search                        |
+| `…20261201090000_diary_additions` | published kcal on diary entries and custom foods; a name on saved meal items                |
 
 ## Relationships
 
