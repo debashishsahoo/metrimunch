@@ -495,5 +495,31 @@
       // and column/key alignment. Set to "null" to emit raw, unformatted SQL.
       // "format_options": "{\"keywordCase\":\"upper\",\"indent\":2,\"maxWidth\":180,\"commaStyle\":\"trailing\"}",
     }
+  },
+  // The hosted project. Only what differs from the local setup above is declared here;
+  // everything else on the hosted project keeps Supabase's own defaults.
+  "remotes": {
+    "production": {
+      "project_id": "jpknumuzqfhdfxvunpfj",
+      "auth": {
+        "site_url": "https://metrimunch.vercel.app",
+        "additional_redirect_urls": ["https://metrimunch.vercel.app/auth/callback"],
+        "email": {
+          "enable_confirmations": true,
+          "max_frequency": "1m0s",
+          "otp_length": 8
+        },
+        "mfa": {
+          "totp": { "enroll_enabled": true, "verify_enabled": true }
+        },
+        "sms": { "enable_confirmations": true }
+      },
+      "db": {
+        "pooler": { "default_pool_size": 15, "max_client_conn": 200 }
+      },
+      "storage": {
+        "vector": { "enabled": false }
+      }
+    }
   }
 }
