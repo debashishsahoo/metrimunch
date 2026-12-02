@@ -1,75 +1,98 @@
 # MetriMunch
 
-**Eat smarter. Spend smarter.**
+Nutrition and prices for Australian takeaway, groceries and drinks, in one place.
 
-MetriMunch is an Australian food, nutrition and price platform. It puts verified nutrition data next to real
-Australian prices for restaurant meals, supermarket products and drinks, so you can see what you're eating, what
-it costs, and which options give you the most nutrition for your money.
+**Live at [metrimunch.com](https://metrimunch.com)**
 
-> **Status: in development.** The foundation (schema, security, app shell, auth) and the browsing screens are built
-> and tested. No real
-> restaurant or product data is loaded yet; the running app uses clearly labelled sample data. See
-> [Roadmap](#roadmap) and [Known limitations](#known-limitations).
+![Building a GYG Burrito Bowl with extra chicken and lettuce instead of rice: 575 kcal, 66 g protein, $18.30](docs/screenshots/bowl-desktop.png)
 
-## Why it exists
+I wanted to know things like "how do I get 60 g of protein at GYG without going over 600 calories, and what will it
+cost?" Calorie apps know the macros but not the price, delivery apps know the price but not the macros, and neither
+lets you change the order the way the counter does. So I built this.
 
-Calorie trackers tell you what's in your food. Price comparison sites tell you what it costs. Neither answers the
-everyday question: _what should I order or buy to hit my protein target without blowing my budget?_ MetriMunch's
-headline feature is a meal-customisation optimiser that works through a restaurant's real modifiers and prices to
-find, for example, the cheapest way to get 40 g of protein under 700 kcal at a burrito chain.
+You pick a restaurant and an item, then change it the way its ordering app lets you: swap the filling, add a second
+serve of chicken, leave out the rice. The calories, protein and price update as you go, using the chain's own
+nutrition guide and the price at a real Melbourne store.
 
-## Principles
+<p align="center">
+  <img src="docs/screenshots/home-phone.png" width="250" alt="Home page on a phone: the five restaurants" />
+  <img src="docs/screenshots/menu-phone.png" width="250" alt="Guzman y Gomez's menu with calories, protein and price per item" />
+  <img src="docs/screenshots/bowl-phone.png" width="250" alt="The customised bowl on a phone, with the running total pinned above the tab bar" />
+</p>
 
-- **Accuracy over coverage.** Five restaurants with reliable data beat five hundred with guesses.
-- **Every number is traceable.** Each value links to the document it came from, the date it was checked, and how
-  much to trust it: official, derived, manually collected, estimated or unavailable.
-- **Missing means missing.** If a source doesn't publish a value, MetriMunch shows a dash, never a zero or a guess.
-- **Prices are local.** A price always carries its store, ordering channel and date. There is no "national price".
+## What it does
 
-## Planned features
+- **Build your order.** Every change the ordering app sells (fillings, extras, swaps, leave-outs) with its effect on
+  energy, protein and price. The totals at the bottom of the screen follow you as you scroll.
+- **Show the working.** Each item lists the standard build next to yours, nutrient by nutrient, with links to the
+  exact guide and store menu the numbers came from. Figures are marked official, derived or estimated, and anything a
+  chain doesn't publish shows as a dash, never as zero.
+- **Optimise.** Ask for "the most protein under $15" or "the cheapest meal with 40 g protein" and an exact
+  branch-and-bound search runs across every restaurant's menu in your browser, in milliseconds.
+- **Compare and log.** Compare items per serve, per 100 g or per dollar, and keep a food diary. The diary works
+  without an account and moves into one when you sign in.
+- **Works offline.** It installs as an app, and pages you've opened still work without a connection.
 
-| Feature                                                                    | Status              |
-| -------------------------------------------------------------------------- | ------------------- |
-| Browse and search restaurants, groceries and drinks                        | Built (sample data) |
-| Nutrition and price detail with provenance                                 | Built (sample data) |
-| Restaurant meal customisation with live totals and a calculation trace     | Built               |
-| Side-by-side comparison per serve, per 100 g or ml, or per dollar          | Built               |
-| Nutrition for any amount (serves, grams or millilitres)                    | Built               |
-| Value metrics (protein per dollar, cost per 10 g protein, price per 100 g) | Built               |
-| Meal optimiser: exact branch-and-bound across every restaurant             | Built               |
-| Daily food diary: guest mode on the device, then moved into your account   | Built               |
-| Scheduled data refresh with an admin page and review queue                 | Built               |
-| Installable app that works offline (viewed items and the guest diary)      | Built               |
+![Standard bowl next to the customised one, nutrient by nutrient, with the sources it came from](docs/screenshots/bowl-nutrition-desktop.png)
 
-## Tech stack
+## Where the data comes from
 
-| Layer          | Choice                                                                                               |
-| -------------- | ---------------------------------------------------------------------------------------------------- |
-| Web app        | React 19, TypeScript, Vite, Tailwind CSS v4, React Router, TanStack Query, Zod                       |
-| Domain logic   | `packages/core`, pure TypeScript with no framework dependencies (runs in the browser and in scripts) |
-| Backend        | Supabase: Postgres 17, Auth (magic link and Google), row-level security                              |
-| Data ingestion | Python, pdfplumber, Playwright, Pydantic (Phase 3)                                                   |
-| Testing        | Vitest, Testing Library, fast-check, pgTAP                                                           |
-| CI and hosting | GitHub Actions, Vercel Hobby, Supabase Free                                                          |
+Every figure in the app links back to its source. Restaurant prices are from one store per chain, for pickup, and
+each shows the store and the date it was checked.
 
-## Architecture overview
+| Chain                                             | Nutrition                                                                                                                                                                                   | Prices                                                                        | Loaded                 |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- | ---------------------- |
+| [Guzman y Gomez](https://www.guzmanygomez.com.au) | [Allergen and Nutritional Guide](https://www.guzmanygomez.com.au/wp-content/uploads/2026/11/261029_NUTRITION_ALLERGEN_GUIDE_420X297MM.pdf), 29 Oct 2026                                     | [Online ordering](https://order.guzmanygomez.com.au), 260 Flinders St         | 76 items, 922 prices   |
+| [Zambrero](https://www.zambrero.com.au)           | [Nutritional information](https://dph95f73vdxmz.cloudfront.net/uploads/ops/resources/HOM16015_Zambrero_Nutritional_AUS_New_Menu_JULY_2026_NOV_THE-DOCTORS-ORDER-LOADED-CHIPS.pdf), Nov 2026 | [Online ordering](https://www.zambrero.com.au/order-online), 103 Elizabeth St | 15 items, 666 prices   |
+| [Subway](https://subway.com/en-au)                | [Nutrition guide](https://media.subway.com/dam/urn:aaid:aem:07679edc-a6f3-424c-a167-f7864b20da6e/original/as/AUS%20Nutritional%20Web%20Guide%20May%202026.pdf), May 2026                    | [Online ordering](https://order.subway.com/en-au), 339 Swanston St            | 81 items, 1,289 prices |
+| [Mad Mex](https://www.madmex.com.au)              | [Nutrition calculator](https://www.madmex.com.au/nutritioncalculator/)                                                                                                                      | [Online ordering](https://order.madmex.com.au), Northland                     | 12 items, 289 prices   |
+| [Grill'd](https://grilld.com.au)                  | [Online ordering](https://ordering.digital.grilld.com.au) (each burger's nutrition panel)                                                                                                   | [Online ordering](https://ordering.digital.grilld.com.au), Swanston St        | 79 items, 2,444 prices |
+
+Groceries and drinks:
+
+| Source                                             | What it provides                                                                                                                                                                  |
+| -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Open Food Facts](https://world.openfoodfacts.org) | Nutrition for 46 Australian products by barcode, including beers and ciders. Licensed under the [ODbL](https://opendatacommons.org/licenses/odbl/1-0/) and credited on every page |
+| [Woolworths](https://www.woolworths.com.au)        | 20 shelf prices                                                                                                                                                                   |
+| [Coles](https://www.coles.com.au)                  | 2 shelf prices                                                                                                                                                                    |
+| [Dan Murphy's](https://www.danmurphys.com.au)      | 7 shelf prices                                                                                                                                                                    |
+
+Some changes have no published figure. GYG doesn't say what "no rice" removes, for example. For those the app works
+it out from the chain's own portion data and labels the result as an estimate; the method for each chain is in
+[docs/ingestion.md](docs/ingestion.md), and how each source is collected, and why, is in
+[docs/data-provenance.md](docs/data-provenance.md).
+
+## How it's built
 
 ```
-apps/web          React PWA: UI only, talks to Supabase with the publishable key
-packages/core     Units, nutrition maths, value metrics, the meal calculator and the optimiser
-supabase/         Migrations, row-level security policies, pgTAP tests, sample seed
-ingestion/        Python pipeline: parse official documents, validate, stage, promote
-docs/             Architecture, database, development and decision records
+apps/web          React app (the UI); reads from Supabase with a public key
+packages/core     Nutrition maths, the order calculator and the optimiser, in plain TypeScript
+supabase/         Postgres schema, row-level security policies and their tests
+ingestion/        Python: reads the nutrition guides and ordering snapshots, checks them, loads them
 ```
 
-The browser never holds a privileged key. All catalog reads go through row-level security; user data is visible to
-its owner only; ingestion internals are visible to admins only, and only the ingestion job can write the catalog.
-More detail is in [docs/architecture.md](docs/architecture.md) and [docs/database.md](docs/database.md).
+- **Frontend:** React 19, TypeScript, Vite, Tailwind CSS v4, TanStack Query, React Router. Installable as a PWA.
+- **Backend:** Supabase (Postgres 17, Auth with email links). There's no API server: the browser reads public data
+  through row-level security, and only the ingestion job can write it.
+- **Ingestion:** Python with pdfplumber, Pydantic and psycopg. Each run parses a source, validates every row (energy
+  adds up, sugars don't exceed carbs, and so on), stages it, and only then promotes it. Old values are closed rather
+  than overwritten, so price and nutrition history is kept.
+- **Hosting:** Vercel and Supabase, both on free plans. GitHub Actions runs CI on every pull request and checks once
+  a month for sources that are due a refresh.
 
-## Running locally
+Some decisions worth reading if you're looking at the code:
 
-Prerequisites: Node.js 24 or later, and a Docker-compatible runtime (OrbStack or Docker Desktop) for the local
-Supabase stack. The Supabase CLI is installed as a project dependency.
+- [Why the calculator and optimiser are a framework-free package](docs/decisions/0001-pure-core-package.md)
+- [How a customised order's totals are worked out](docs/decisions/0006-customised-totals.md)
+- [An exact optimiser that runs in the browser](docs/decisions/0007-exact-optimiser-in-the-browser.md)
+- [Guest data that lives on the device until you sign in](docs/decisions/0004-local-first-guests.md)
+
+All of them are in [docs/decisions](docs/decisions), and [docs/architecture.md](docs/architecture.md) is the place to
+start for the bigger picture.
+
+## Running it locally
+
+You'll need Node.js 24 or later and Docker (or OrbStack) for the local Supabase stack.
 
 ```bash
 npm install
@@ -79,15 +102,14 @@ npm install
 npm run db:start
 ```
 
-`db:start` prints the local API URL and publishable key. Copy `.env.example` to `apps/web/.env.local` and fill them
-in, then:
+That prints a local API URL and key. Copy `.env.example` to `apps/web/.env.local`, fill them in, then:
 
 ```bash
 npm run dev
 ```
 
-The app runs at http://localhost:5180. Sign-in emails from the local stack are caught by Mailpit at
-http://127.0.0.1:54324, so nothing is actually sent.
+The app runs at http://localhost:5180. Sign-in emails are caught locally by Mailpit at http://127.0.0.1:54324. To load
+real data, see [docs/ingestion.md](docs/ingestion.md); [docs/deployment.md](docs/deployment.md) covers production.
 
 ## Tests
 
@@ -99,59 +121,25 @@ npm test
 npm run db:test
 ```
 
-`npm test` runs the TypeScript unit and component tests. `npm run db:test` runs the pgTAP suite against the local
-database: row-level security on every table, isolation between users, admin-only internals, nutrition sanity
-constraints, price history and cache invalidation. CI runs both, plus lint, formatting, type checks, a production
-build and a secret scan, on every pull request.
+The first runs the TypeScript tests, including checking the optimiser against brute force on random menus. The
+second runs pgTAP tests against the local database: row-level security on every table, users can't see each other's
+data, nutrition constraints, and price history. The Python side has its own suite (`pytest` in `ingestion/`). CI runs
+all three, plus lint, type checks, a production build and a secret scan.
 
-See [docs/development.md](docs/development.md) for the full workflow.
+## Limitations
 
-## Roadmap
-
-0. Planning: environment, data-source research, architecture and schema design (done)
-1. Foundation: workspace, design system, schema, RLS, auth, CI (done)
-2. Core UI: explore, search, filters, detail pages (done)
-3. Data ingestion: Python pipeline, official PDF adapters, validation and review (done)
-4. Calculations: customisation, modifier pricing, comparisons (done)
-5. Optimiser: exact branch-and-bound, cross-restaurant results, completeness presets (done)
-6. Diary: guest diary, saved meals, targets, account sync (done)
-7. Data sync: scheduled refreshes, rate limits, logs, admin view (done)
-8. Coverage: Subway, plus supermarket products, beer and cider via Open Food Facts (done)
-9. PWA and polish: installable, offline, pages load on demand, accessibility checked (done)
-10. Deployment and final review: security review, headers, runbook (see [docs/deployment.md](docs/deployment.md))
-
-## Data coverage
-
-| Source                                                     | What's loaded                                    | Notes                                                                                                            |
-| ---------------------------------------------------------- | ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
-| Guzman y Gomez, nutrition guide current at 29 Oct 2026     | 76 menu items, 482 nutrition facts               | Fillings, sizes, spicy and swap changes, extras with portion weights                                             |
-| Zambrero, nutritional information correct as of 3 Nov 2026 | 15 menu items, 446 nutrition facts               | Per serve and per 100 g, by filling and size, excluding sauce                                                    |
-| Subway Australia, nutrition information May 2026           | 81 menu items, 1,209 nutrition facts             | Subs, wraps, salads, breakfast, sides; 37 sub and wrap sizes customisable from Subway's published parts          |
-| Open Food Facts, a curated list of 70 Australian barcodes  | 46 products in 10 categories (6 beers, 4 ciders) | Third-party data under the ODbL, credited on every page; 23 records refused for incomplete or contradictory data |
-| Restaurant prices                                          | None yet                                         | Both chains' terms prohibit automated collection; prices are entered by hand from a named store                  |
-
-Each run records issues for review: rows the parsers don't model yet, and inconsistencies in the source documents
-themselves (one Zambrero build is withheld because its printed kJ and kcal disagree by 12%). See
-[docs/ingestion.md](docs/ingestion.md).
-
-## Known limitations
-
-- **No restaurant prices yet.** They are collected by hand, so value-for-money figures appear only once prices are
-  entered. Sample data used for development is flagged in the database and badged in the UI.
-- **Some chains can't be included.** Mad Mex's terms forbid data mining and copying its nutrition calculator, and
-  Grill'd doesn't publish per-item nutrition. See [data provenance](docs/data-provenance.md).
-- **Customisation depth differs by chain.** GYG publishes the effect of extras and swaps, so most changes are exact.
-  Zambrero publishes complete items only, so changes are limited to choices it publishes builds for. Every total says
-  whether it is official, calculated exactly from official figures, estimated or incomplete.
-- **Collection is manual where terms require it.** GYG and Zambrero prohibit scraping, so their guides are downloaded
-  by hand and parsed locally ([decision 0005](docs/decisions/0005-manual-collection-where-terms-require.md)). Several
-  supermarkets and liquor retailers have similar terms.
+- Prices are from one Melbourne store per chain, for pickup. Other stores, and delivery apps, charge differently.
+- Not every change has an official figure. Estimates are labelled, and add-ons with no published nutrition at all
+  (a few Zambrero and Grill'd extras) show their price only.
+- Mad Mex's tacos and Grande Melt aren't priced, because the app's versions don't match the ones in its nutrition
+  calculator.
+- Grocery coverage is a hand-picked list, not a whole supermarket.
 
 ## Disclaimer
 
-MetriMunch is an independent project and is not affiliated with, or endorsed by, any restaurant, retailer or brand
-shown. See [DATA_NOTICE.md](DATA_NOTICE.md).
+MetriMunch is a personal, non-commercial project. It isn't affiliated with or endorsed by any of the restaurants or
+retailers above; their names and logos belong to them, and the data is credited to them wherever it's shown. If you
+represent one of them and want something changed or removed, please open an issue. See
+[DATA_NOTICE.md](DATA_NOTICE.md).
 
-## Licence
-
-Source code is released under the [MIT licence](LICENSE). Data is not; see [DATA_NOTICE.md](DATA_NOTICE.md).
+The code is [MIT licensed](LICENSE). The data isn't covered by that licence.

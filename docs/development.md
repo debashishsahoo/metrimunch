@@ -98,10 +98,10 @@ the build reading our own files; the shipped app has none (`npm audit --omit=dev
 
 ## Scheduled jobs
 
-| Workflow        | Runs              | Needs                                                                 |
-| --------------- | ----------------- | --------------------------------------------------------------------- |
-| `sync.yml`      | daily, or by hand | secret `METRIMUNCH_DATABASE_URL` (production connection string)       |
-| `keepalive.yml` | weekly            | variables `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` (both public) |
+| Workflow        | Runs                | Needs                                                                 |
+| --------------- | ------------------- | --------------------------------------------------------------------- |
+| `sync.yml`      | monthly, or by hand | secret `METRIMUNCH_DATABASE_URL` (production connection string)       |
+| `keepalive.yml` | weekly              | variables `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` (both public) |
 
 Until those are set, both jobs log a notice and do nothing.
 

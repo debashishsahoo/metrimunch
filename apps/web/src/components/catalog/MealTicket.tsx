@@ -44,7 +44,8 @@ export function MealTicket({
   highlight = proteinPerDollarHighlight(meal),
 }: MealTicketProps) {
   return (
-    <article className="relative overflow-hidden rounded-card bg-surface shadow-raised">
+    // Figures scale with the ticket, not the window: in a desktop sidebar it's narrow.
+    <article className="@container relative overflow-hidden rounded-card bg-surface shadow-raised">
       {compact ? null : (
         <div className="flex items-start justify-between gap-3 px-5 pt-5">
           <div className="min-w-0">
@@ -65,9 +66,9 @@ export function MealTicket({
       >
         <Figure label="Energy" unit="kcal" value={meal.energyKcal} tone="text-energy" />
         <Figure label="Protein" unit="g" value={meal.proteinG} tone="text-protein" />
-        <div className="border-l border-dashed border-line px-3.5 py-4 sm:px-5">
+        <div className="border-l border-dashed border-line px-3.5 py-4 @sm:px-5">
           <dt className="text-sm text-ink-muted">Price</dt>
-          <dd className="figures mt-1 text-[clamp(1.4rem,6.4vw,1.85rem)] leading-none font-extrabold tracking-[-0.03em]">
+          <dd className="figures mt-1 text-[clamp(1.25rem,7cqi,1.85rem)] leading-none font-extrabold tracking-[-0.03em]">
             {meal.priceCents === null ? '—' : formatCents(meal.priceCents)}
           </dd>
         </div>
@@ -90,10 +91,10 @@ interface FigureProps {
 
 function Figure({ label, unit, value, tone }: FigureProps) {
   return (
-    <div className="px-3.5 py-4 sm:px-5 [&+&]:border-l [&+&]:border-dashed [&+&]:border-line">
+    <div className="px-3.5 py-4 @sm:px-5 [&+&]:border-l [&+&]:border-dashed [&+&]:border-line">
       <dt className="text-sm text-ink-muted">{label}</dt>
       <dd
-        className={`figures mt-1 text-[clamp(1.4rem,6.4vw,1.85rem)] leading-none font-extrabold tracking-[-0.03em] ${tone}`}
+        className={`figures mt-1 text-[clamp(1.25rem,7cqi,1.85rem)] leading-none font-extrabold tracking-[-0.03em] ${tone}`}
       >
         {value === null ? (
           <span className="text-ink-muted" title="Not published by the source">

@@ -3,10 +3,10 @@ import type { SourceStatus } from './api';
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /**
- * The scheduled job checks daily. Allow a couple of missed days (GitHub's
+ * The scheduled job checks monthly. Allow a few days' slack (GitHub's
  * scheduler is best-effort) before saying something's wrong.
  */
-export const CHECK_STALE_AFTER_DAYS = 3;
+export const CHECK_STALE_AFTER_DAYS = 35;
 
 export type ScheduleHealth =
   | { kind: 'never' }

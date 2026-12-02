@@ -11,9 +11,11 @@ download the new guide", not "fetch it".
 
 ## Decision
 
-- **A daily GitHub Actions job** (`sync.yml`) runs `metrimunch-ingest sync`. Each source still refreshes only on its
-  own interval in `sync_schedules`; checking daily is cheap and means requests are picked up within a day.
-- **Refresh requests are rows**, not workflow triggers. The admin page adds a row to `refresh_requests`; the next daily
+- **A monthly GitHub Actions job** (`sync.yml`) runs `metrimunch-ingest sync`. Each source refreshes on its own
+  interval in `sync_schedules` (30 days by default), so a monthly check is enough. (It first ran daily so requests
+  were picked up within a day; monthly was chosen later, and the workflow can be started by hand when a request
+  can't wait.)
+- **Refresh requests are rows**, not workflow triggers. The admin page adds a row to `refresh_requests`; the next
   check treats that source as due. The only credential involved is the database secret GitHub Actions already holds,
   and nothing outside GitHub can start a workflow.
 - **Each source is handled by its access decision.** Automated sources run their collector with polite retries (no
