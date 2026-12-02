@@ -41,11 +41,15 @@ npx supabase config push
 redirect to the live address and keeps Supabase's hosted defaults where the local setup differs (email confirmation,
 MFA, pooler sizes). Run `npx supabase config diff` first; it should show only what you mean to change.
 
-Two things stay in the dashboard because they need accounts of their own:
+Sign-in emails go through Resend (free tier), from `noreply@metrimunch.com`: Supabase's built-in sender only
+delivers to the project's own team. Add the domain in Resend, put the records it shows into the domain's DNS, and
+once Resend says it's verified, push with the key in your shell (it prompts and never stores it):
 
-- Custom SMTP under **Authentication → Emails** (Resend's free tier works). The built-in sender only manages a few
-  emails an hour, so set this up before inviting people.
-- Google sign-in, optional, under **Authentication → Providers**.
+```bash
+read -rs 'RESEND_API_KEY?Resend API key: ' && export RESEND_API_KEY && npx supabase config push
+```
+
+Google sign-in is optional, under **Authentication → Providers** in the dashboard.
 
 ## 3. Load the data
 
@@ -81,7 +85,11 @@ npx vercel env add VITE_SUPABASE_PUBLISHABLE_KEY production
 
 Both are public by design (row-level security decides what they can reach). Never add the service-role or secret key.
 Connect the GitHub repository (`npx vercel git connect`) so `main` deploys on merge; `vercel.json` sets the build,
-output folder and security headers. The live address is <https://metrimunch.vercel.app>.
+output folder and security headers.
+
+The site is at <https://metrimunch.com> (`metrimunch.vercel.app` also works). The domain is attached with
+`npx vercel domains add metrimunch.com metrimunch` (and the same for `www`), and `npx vercel domains verify
+metrimunch.com` lists the DNS records to add at the registrar.
 
 ## 5. Turn on the scheduled jobs
 
@@ -106,10 +114,10 @@ Run **Data refresh** once from the Actions tab to check it; the admin page then 
 
 ## 6. Make yourself an admin (you)
 
-Sign in once on the live site, then in Supabase's **SQL editor**:
+Sign in once on the live site, then:
 
-```sql
-update auth.users set raw_app_meta_data = raw_app_meta_data || '{"role":"admin"}' where email = '<your email>';
+```bash
+npx supabase db query --remote "update auth.users set raw_app_meta_data = raw_app_meta_data || '{\"role\":\"admin\"}' where email = '<your email>'"
 ```
 
 Sign out and in again; **You → Manage data** opens the admin page.
@@ -117,11 +125,11 @@ Sign out and in again; **You → Manage data** opens the admin page.
 ## 7. Check the live site
 
 ```bash
-APP_URL=https://metrimunch.vercel.app npm run check:pwa -w apps/web
+APP_URL=https://metrimunch.com npm run check:pwa -w apps/web
 ```
 
 ```bash
-APP_URL=https://metrimunch.vercel.app npm run check:a11y -w apps/web
+APP_URL=https://metrimunch.com npm run check:a11y -w apps/web
 ```
 
 Then by hand: sign in with a magic link, log something as a guest and see it move into the account, open a Subway sub
