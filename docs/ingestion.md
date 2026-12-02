@@ -177,15 +177,17 @@ chain's ordering site or a retailer's website makes them `official`, the default
 
 ## Ordering-site prices
 
-Each chain's prices are for one named store (Melbourne CBD for now; decision 0010), captured in a browser with a
+Each chain's prices are for one named store (Melbourne CBD, and Northland for Mad Mex, whose city stores close earlier; decision 0010), captured in a browser with a
 script from `ingestion/capture/` and saved to `downloads/`:
 
-| Chain   | Capture                                                                              | Import                                                                           |
-| ------- | ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
-| GYG     | `gyg-ordering.js` on the store's menu page: what the page already loaded             | `import-ordering-prices gyg <file>`                                              |
-| Subway  | `subway-ordering.js` on the menu page: each product page, a second apart             | `import-ordering-prices subway <file>`                                           |
-| Mad Mex | `madmex-calculator.js` on the Nutritional Calculator (nutrition, not price)          | `run mad-mex-nutrition-calculator --file <file>`                                 |
-| Grill'd | `grilld-ordering.js` after choosing a restaurant: opens each product, a second apart | `run grilld-ordering --file <file>`, then `import-ordering-prices grilld <file>` |
+| Chain    | Capture                                                                              | Import                                                                           |
+| -------- | ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
+| GYG      | `gyg-ordering.js` on the store's menu page: what the page already loaded             | `import-ordering-prices gyg <file>`                                              |
+| Subway   | `subway-ordering.js` on the menu page: each product page, a second apart             | `import-ordering-prices subway <file>`                                           |
+| Mad Mex  | `madmex-calculator.js` on the Nutritional Calculator (nutrition, not price)          | `run mad-mex-nutrition-calculator --file <file>`                                 |
+| Grill'd  | `grilld-ordering.js` after choosing a restaurant: opens each product, a second apart | `run grilld-ordering --file <file>`, then `import-ordering-prices grilld <file>` |
+| Mad Mex  | `madmex-ordering.js` after choosing a store: opens each item's customise panel       | `import-ordering-prices madmex <file>`                                           |
+| Zambrero | `zambrero-ordering.js` after choosing a store: opens each item's dialog              | `import-ordering-prices zambrero <file>`                                         |
 
 The import matches the ordering site's menu to our items. The standard build's price is the base; a filling or heat
 choice costs the difference it makes; extras cost what the site charges for them. Anything without a clear match is
@@ -198,7 +200,8 @@ leave-outs use Mad Mex's published serves for the same ingredient (estimated); i
 are Zambrero's own figures. Grill'd publishes no ingredient figures, so its add-ons and removals are
 priced but carry no nutrition.
 
-Zambrero, Woolworths, Coles and Dan Murphy's prices are price sheets (above) read off their sites by hand.
+Woolworths, Coles and Dan Murphy's prices are price sheets (above) read off their sites by hand. Zambrero's
+price-only add-ons (extra protein, kale slaw and the like) are offered only on the items its app sells them with.
 
 ## Tests
 

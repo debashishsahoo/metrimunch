@@ -9,122 +9,97 @@ secrets; nothing here asks you to paste a secret into a chat.
 Phases 2 to 10 are stacked pull requests (#1 → #9). Merge them into `main` in order, oldest first, so each one's base
 is already merged. Vercel deploys `main`.
 
-## 2. Create the Supabase project (you)
+## 2. Create the Supabase project
 
-1. At [supabase.com](https://supabase.com), create a project on the Free plan in **Sydney (ap-southeast-2)**. Keep
-   the database password in your password manager.
-2. Apply the schema from this repository (it never loads the sample data, which only exists for local development):
-
-   ```bash
-   npx supabase login
-   ```
-
-   ```bash
-   npx supabase link --project-ref <your-project-ref>
-   ```
-
-   ```bash
-   npx supabase db push
-   ```
-
-3. In the dashboard, under **Authentication → URL Configuration**, set the Site URL to your Vercel address (step 4)
-   and add `https://<your-vercel-address>/auth/callback` to the redirect URLs.
-4. Before inviting people, set up custom SMTP under **Authentication → Emails** (Resend's free tier works): the
-   built-in sender is limited to a few emails an hour. Google sign-in is optional: add an OAuth client under
-   **Authentication → Providers** if you want it.
-
-## 3. Load the data (you, in your own terminal)
-
-The ingestion writes with the database's connection string. Use the **Session pooler** string from the dashboard
-(**Connect**); it works over IPv4, which GitHub's runners need too. Put it in your shell, not in a file you commit:
+The hosted project is `jpknumuzqfhdfxvunpfj`, on the Free plan in **Sydney (ap-southeast-2)**. To set one up from
+scratch (the password prompt is yours; keep it in your password manager):
 
 ```bash
-read -rs METRIMUNCH_DATABASE_URL && export METRIMUNCH_DATABASE_URL
-```
-
-Then, from `ingestion/` with its virtual environment, load the three guides you downloaded and the Open Food Facts
-list:
-
-```bash
-python -m metrimunch_ingest run gyg-nutrition-guide --file downloads/gyg-nutrition-261029.pdf --url "https://www.guzmanygomez.com.au/wp-content/uploads/2026/11/261029_NUTRITION_ALLERGEN_GUIDE_420X297MM.pdf" --ordering downloads/gyg-ordering-260-flinders-2026-12-01.json
+npx supabase login
 ```
 
 ```bash
-python -m metrimunch_ingest run zambrero-nutrition-guide --file downloads/zambrero-nutrition-2026-11.pdf --url "https://dph95f73vdxmz.cloudfront.net/uploads/ops/resources/HOM16015_Zambrero_Nutritional_AUS_New_Menu_JULY_2026_NOV_THE-DOCTORS-ORDER-LOADED-CHIPS.pdf"
+npx supabase projects create metrimunch --org-id <org-id> --region ap-southeast-2
 ```
 
 ```bash
-python -m metrimunch_ingest run subway-nutrition-guide --file downloads/subway-nutrition-2026-05.pdf --url "https://media.subway.com/dam/urn:aaid:aem:07679edc-a6f3-424c-a167-f7864b20da6e/original/as/AUS%20Nutritional%20Web%20Guide%20May%202026.pdf"
+npx supabase link --project-ref <project-ref>
+```
+
+Then apply the schema (it never loads the sample data, which only exists for local development) and the hosted
+auth settings:
+
+```bash
+npx supabase db push
 ```
 
 ```bash
-python -m metrimunch_ingest run mad-mex-nutrition-calculator --file downloads/madmex-calculator-2026-12-01.json --url "https://www.madmex.com.au/nutritioncalculator/"
+npx supabase config push
+```
+
+`config push` sends `supabase/config.jsonc` with its `remotes.production` block on top, which sets the Site URL and
+redirect to the live address and keeps Supabase's hosted defaults where the local setup differs (email confirmation,
+MFA, pooler sizes). Run `npx supabase config diff` first; it should show only what you mean to change.
+
+Two things stay in the dashboard because they need accounts of their own:
+
+- Custom SMTP under **Authentication → Emails** (Resend's free tier works). The built-in sender only manages a few
+  emails an hour, so set this up before inviting people.
+- Google sign-in, optional, under **Authentication → Providers**.
+
+## 3. Load the data
+
+From the repository, with the downloads in `ingestion/downloads/` (captured as described in `ingestion.md`):
+
+```bash
+ingestion/scripts/load-production.sh
+```
+
+It asks for the database password (never echoed or saved), builds the pooler connection string from the linked
+project, and loads every restaurant guide and ordering snapshot, the Open Food Facts list (about five minutes) and the
+retailer price sheets, then registers every source. Each step can be re-run safely.
+
+## 4. Create the Vercel project
+
+```bash
+npx vercel project add metrimunch
 ```
 
 ```bash
-python -m metrimunch_ingest run grilld-ordering --file downloads/grilld-ordering-swanston-street-2026-12-01.json --url "https://ordering.digital.grilld.com.au"
+npx vercel link --yes --project metrimunch
+```
+
+Add the two public values for Production, Preview and Development (each command prompts for the value):
+
+```bash
+npx vercel env add VITE_SUPABASE_URL production
 ```
 
 ```bash
-python -m metrimunch_ingest sync --source open-food-facts --force
+npx vercel env add VITE_SUPABASE_PUBLISHABLE_KEY production
 ```
 
-Then the prices (the snapshots and sheets in `downloads/`, captured as described in `ingestion.md`):
+Both are public by design (row-level security decides what they can reach). Never add the service-role or secret key.
+Connect the GitHub repository (`npx vercel git connect`) so `main` deploys on merge; `vercel.json` sets the build,
+output folder and security headers. The live address is <https://metrimunch.vercel.app>.
+
+## 5. Turn on the scheduled jobs
+
+The weekly keep-alive reads two public values:
 
 ```bash
-python -m metrimunch_ingest import-ordering-prices gyg downloads/gyg-ordering-260-flinders-2026-12-01.json
-```
-
-```bash
-python -m metrimunch_ingest import-ordering-prices subway downloads/subway-ordering-339-swanston-2026-12-01.json
-```
-
-```bash
-python -m metrimunch_ingest import-ordering-prices grilld downloads/grilld-ordering-swanston-street-2026-12-01.json
+gh variable set SUPABASE_URL --body "https://<project-ref>.supabase.co"
 ```
 
 ```bash
-python -m metrimunch_ingest import-prices downloads/zambrero-prices-103-elizabeth-2026-12-01.csv --source zambrero-ordering-prices
+gh variable set SUPABASE_PUBLISHABLE_KEY --body "<publishable key>"
 ```
 
-```bash
-python -m metrimunch_ingest import-prices downloads/woolworths-prices-2026-12-01.csv --source woolworths-website-prices
-```
-
-```bash
-python -m metrimunch_ingest import-prices downloads/coles-prices-2026-12-01.csv --source coles-website-prices
-```
-
-```bash
-python -m metrimunch_ingest import-prices downloads/dan-murphys-prices-2026-12-01.csv --source dan-murphys-website-prices
-```
-
-The last one reads about 70 products politely, so it takes around five minutes.
-
-## 4. Create the Vercel project (you)
-
-1. At [vercel.com](https://vercel.com), import the GitHub repository. Leave the root directory as the repository
-   root: `vercel.json` sets the install and build commands, the output folder and the security headers.
-2. Add two environment variables for Production and Preview, from Supabase's **Project Settings → API**:
-   `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. Both are public by design (row-level security decides what
-   they can reach). Never add the service-role or secret key.
-3. Deploy. CI must be green on `main` first.
-
-## 5. Turn on the scheduled jobs (you)
+The data refresh needs the pooler connection string with the password, as a secret (**you**; it prompts, so it never
+appears in your shell history):
 
 ```bash
 gh secret set METRIMUNCH_DATABASE_URL
-```
-
-(It prompts for the value, so it never appears in your shell history.) Then the two public values for the weekly
-keep-alive:
-
-```bash
-gh variable set SUPABASE_URL --body "https://<your-project-ref>.supabase.co"
-```
-
-```bash
-gh variable set SUPABASE_PUBLISHABLE_KEY --body "<your publishable key>"
 ```
 
 Run **Data refresh** once from the Actions tab to check it; the admin page then shows the check.
@@ -142,11 +117,11 @@ Sign out and in again; **You → Manage data** opens the admin page.
 ## 7. Check the live site
 
 ```bash
-APP_URL=https://<your-vercel-address> npm run check:pwa -w apps/web
+APP_URL=https://metrimunch.vercel.app npm run check:pwa -w apps/web
 ```
 
 ```bash
-APP_URL=https://<your-vercel-address> npm run check:a11y -w apps/web
+APP_URL=https://metrimunch.vercel.app npm run check:a11y -w apps/web
 ```
 
 Then by hand: sign in with a magic link, log something as a guest and see it move into the account, open a Subway sub
