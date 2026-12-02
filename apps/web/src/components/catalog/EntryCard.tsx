@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import { usePrefetch } from '@/app/prefetch';
 import type { CatalogEntry } from '@/catalog/types';
 import { SampleBadge } from '@/components/data/SampleBadge';
 import { formatCents, formatNumber, formatQuantity } from '@/lib/format';
@@ -18,9 +19,11 @@ export function EntryCard({ entry }: { entry: CatalogEntry }) {
     entry.pricePerServingCents !== null &&
     entry.priceCents !== entry.pricePerServingCents;
 
+  const prefetch = usePrefetch(entry.href);
   return (
     <Link
       to={entry.href}
+      {...prefetch}
       className="group block rounded-card bg-surface p-4 shadow-raised transition-shadow hover:ring-2 hover:ring-line"
     >
       <div className="flex gap-3">

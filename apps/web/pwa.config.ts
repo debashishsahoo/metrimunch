@@ -6,10 +6,11 @@ import type { VitePWAOptions } from 'vite-plugin-pwa';
  * - The app itself (scripts, styles, fonts, icons) is stored on install, so
  *   it opens with no connection. The guest diary already lives on the device.
  * - Catalog reads (menus, products, nutrition, prices, sources) are cached
- *   as they're viewed: the network is tried first, and the last copy is used
- *   when offline. Only public catalog tables are cached, and never a request
- *   that pulls in private data, so nothing about an account is left on a
- *   shared device after sign-out.
+ *   as they're viewed. A page opened again shows the cached copy straight
+ *   away while a fresh one is fetched for next time (the data changes
+ *   monthly), and the cached copy is what's shown offline. Only public catalog
+ *   tables are cached, and never a request that pulls in private data, so
+ *   nothing about an account is left on a shared device after sign-out.
  * - A new version waits until the person chooses to reload, so nothing they
  *   are in the middle of is lost.
  */
@@ -19,6 +20,7 @@ const PUBLIC_TABLES = [
   'catalog_entries',
   'catalog_facets',
   'current_prices',
+  'menu_categories',
   'menu_configurations',
   'menu_item_variants',
   'menu_items',
@@ -28,6 +30,7 @@ const PUBLIC_TABLES = [
   'product_variants',
   'source_documents',
   'sources',
+  'vendors',
 ];
 
 export const pwaOptions: Partial<VitePWAOptions> = {
@@ -64,6 +67,7 @@ export const pwaOptions: Partial<VitePWAOptions> = {
             'catalog_entries',
             'catalog_facets',
             'current_prices',
+            'menu_categories',
             'menu_configurations',
             'menu_item_variants',
             'menu_items',
@@ -73,6 +77,7 @@ export const pwaOptions: Partial<VitePWAOptions> = {
             'product_variants',
             'source_documents',
             'sources',
+            'vendors',
           ];
           // A public table can still embed private ones (the admin page reads
           // sources with their schedules); those responses aren't cached.
@@ -97,10 +102,9 @@ export const pwaOptions: Partial<VitePWAOptions> = {
             publicTables.includes(table) && !privateNames.some((name) => select.includes(name))
           );
         },
-        handler: 'NetworkFirst',
+        handler: 'StaleWhileRevalidate',
         options: {
           cacheName: 'catalog',
-          networkTimeoutSeconds: 4,
           expiration: { maxEntries: 400, maxAgeSeconds: 30 * 24 * 60 * 60 },
           cacheableResponse: { statuses: [200] },
         },
