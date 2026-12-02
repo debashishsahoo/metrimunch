@@ -24,6 +24,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, time
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
+from typing import Literal
 from zoneinfo import ZoneInfo
 
 import psycopg
@@ -72,9 +73,12 @@ def parse_price_rows(path: Path) -> tuple[list[tuple[int, PriceRow, dict[str, st
             except (KeyError, ValueError, ValidationError) as error:
                 errors.append(f"line {line_number}: {_short(error)}")
                 continue
-            if not 0 < row.price_cents <= MAX_PRICE_CENTS:
+            # An option can cost nothing extra; an item or product always costs something.
+            lowest = 0 if row.subject_kind == "modifier_option" else 1
+            if not lowest <= row.price_cents <= MAX_PRICE_CENTS:
                 errors.append(
-                    f"line {line_number}: price {row.price_cents / 100:.2f} is outside $0.01–$500"
+                    f"line {line_number}: price {row.price_cents / 100:.2f} is outside "
+                    f"${lowest / 100:.2f}–$500"
                 )
                 continue
             rows.append((line_number, row, raw))
@@ -85,32 +89,77 @@ def import_price_csv(
     database_url: str, path: Path, source: SourceDefinition = MANUAL_PRICES
 ) -> ImportResult:
     rows, parse_errors = parse_price_rows(path)
-    result = ImportResult(errors=list(parse_errors))
+    document = DocumentInfo(
+        url=None,
+        title=f"Price sheet {path.name}",
+        effective_date=None,
+        sha256=sha256_of(path),
+        page_count=None,
+    )
+    observations = [
+        Observation(f"line {line_number}", row, _location_from_csv(row, raw))
+        for line_number, row, raw in rows
+    ]
+    # Prices read off the seller's own site are its official prices, however they were copied.
+    verification: Verification = (
+        "official"
+        if source.source_type in ("official_ordering", "retailer_listing")
+        else "manually_collected"
+    )
+    result = record_prices(database_url, source, document, observations, verification)
+    result.errors[:0] = parse_errors
+    return result
 
+
+@dataclass(frozen=True)
+class StoreLocation:
+    """The store (or online channel's store) a price was seen at."""
+
+    external_id: str
+    name: str
+    suburb: str | None = None
+    state: str | None = None
+    postcode: str | None = None
+
+
+@dataclass(frozen=True)
+class Observation:
+    """One price to record. `label` says where it came from, for error messages."""
+
+    label: str
+    row: PriceRow
+    location: StoreLocation
+
+
+Verification = Literal["official", "manually_collected"]
+
+
+def record_prices(
+    database_url: str,
+    source: SourceDefinition,
+    document: DocumentInfo,
+    observations: list[Observation],
+    verification: Verification,
+) -> ImportResult:
+    """Records each price in one run. A rejected row is reported without undoing the rest."""
+    result = ImportResult()
     with runs.connect(database_url) as conn:
         source_id, _ = runs.register_source(conn, source)
         run_id = runs.start_run(conn, source_id, "manual", "cli")
         conn.commit()
         context = runs.RunContext(run_id=run_id, source_id=source_id, vendor_id=None)
         try:
-            document = DocumentInfo(
-                url=None,
-                title=f"Price sheet {path.name}",
-                effective_date=None,
-                sha256=sha256_of(path),
-                page_count=None,
-            )
             context.document_id, _ = runs.register_document(conn, source_id, document)
             with conn.transaction():
-                for line_number, row, raw in rows:
+                for observation in observations:
                     context.counts.checked += 1
                     try:
                         # A savepoint per row: one bad row is rejected without undoing the rest.
                         with conn.transaction():
-                            _record(conn, context, row, raw)
+                            _record(conn, context, observation, verification)
                         result.recorded += 1
                     except (LookupError, psycopg.errors.IntegrityError) as error:
-                        result.errors.append(f"line {line_number}: {_short(error)}")
+                        result.errors.append(f"{observation.label}: {_short(error)}")
                         context.counts.rejected += 1
                 for message in result.errors:
                     staging.record_issue(
@@ -128,13 +177,29 @@ def import_price_csv(
     return result
 
 
-def _record(conn: Connection, context: runs.RunContext, row: PriceRow, raw: dict[str, str]) -> None:
+def _location_from_csv(row: PriceRow, raw: dict[str, str]) -> StoreLocation:
+    return StoreLocation(
+        external_id=row.location_external_id,
+        name=raw.get("location_name", "").strip() or row.location_external_id,
+        suburb=raw.get("suburb", "").strip() or None,
+        state=raw.get("state", "").strip().upper() or None,
+        postcode=raw.get("postcode", "").strip() or None,
+    )
+
+
+def _record(
+    conn: Connection,
+    context: runs.RunContext,
+    observation: Observation,
+    verification: Verification,
+) -> None:
+    row = observation.row
     vendor = conn.execute(
         "select id from public.vendors where slug = %s", (row.vendor_slug,)
     ).fetchone()
     if vendor is None:
         raise LookupError(f"unknown vendor '{row.vendor_slug}'")
-    location_id = _location(conn, str(vendor["id"]), row, raw)
+    location_id = _location(conn, str(vendor["id"]), observation.location)
     column, subject_id = _resolve_subject(conn, str(vendor["id"]), row)
 
     previous = conn.execute(
@@ -164,7 +229,7 @@ def _record(conn: Connection, context: runs.RunContext, row: PriceRow, raw: dict
     seen_at = datetime.combine(row.observed_on, time(12), tzinfo=SYDNEY)
     result = conn.execute(
         """select public.record_price_observation(%s, %s, %s, %s, %s, %s, %s, %s, %s,
-                                                 'manually_collected', %s, %s) as id""",
+                                                 %s::public.verification_status, %s, %s) as id""",
         (
             column,
             subject_id,
@@ -175,6 +240,7 @@ def _record(conn: Connection, context: runs.RunContext, row: PriceRow, raw: dict
             row.is_promotion,
             row.promotion_label,
             context.document_id,
+            verification,
             seen_at,
             context.run_id,
         ),
@@ -182,7 +248,7 @@ def _record(conn: Connection, context: runs.RunContext, row: PriceRow, raw: dict
     assert result is not None
 
 
-def _location(conn: Connection, vendor_id: str, row: PriceRow, raw: dict[str, str]) -> str:
+def _location(conn: Connection, vendor_id: str, location: StoreLocation) -> str:
     found = conn.execute(
         """insert into public.vendor_locations (vendor_id, external_store_id, name, suburb, state, postcode)
            values (%s, %s, %s, %s, %s, %s)
@@ -191,11 +257,11 @@ def _location(conn: Connection, vendor_id: str, row: PriceRow, raw: dict[str, st
            returning id""",
         (
             vendor_id,
-            row.location_external_id,
-            raw.get("location_name", "").strip() or row.location_external_id,
-            raw.get("suburb", "").strip() or None,
-            raw.get("state", "").strip().upper() or None,
-            raw.get("postcode", "").strip() or None,
+            location.external_id,
+            location.name,
+            location.suburb,
+            location.state,
+            location.postcode,
         ),
     ).fetchone()
     assert found is not None

@@ -14,6 +14,7 @@ export interface PriceSighting {
   firstSeenAt: string;
   lastSeenAt: string;
   status: VerificationStatus;
+  vendorSlug: string;
   vendorName: string;
   locationName: string | null;
   sourceDocumentId: string;

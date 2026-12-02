@@ -70,6 +70,8 @@ class NutritionFact(Record):
     source_values: dict[str, str] = Field(default_factory=dict)
     verification_status: VerificationStatus = "official"
     derivation: dict[str, str] | None = None
+    # True when kcal wasn't published and was calculated from kJ (÷ 4.184).
+    energy_kcal_is_derived: bool = False
 
 
 class Component(Record):

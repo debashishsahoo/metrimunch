@@ -72,10 +72,7 @@ function MenuItemView({ detail }: { detail: MenuItemDetail }) {
     <article className="space-y-5 pb-24 lg:pb-0">
       <header>
         <p className="text-sm text-ink-muted">
-          <Link
-            to={`/explore?vendor=${detail.vendorSlug}&kind=restaurant`}
-            className="hover:text-ink hover:underline"
-          >
+          <Link to={`/restaurants/${detail.vendorSlug}`} className="hover:text-ink hover:underline">
             {detail.vendorName}
           </Link>
           {detail.categoryName ? `, ${detail.categoryName}` : ''}
@@ -160,7 +157,7 @@ function MenuItemView({ detail }: { detail: MenuItemDetail }) {
         {canCustomise ? (
           <Section
             className="lg:col-start-1 lg:row-start-1"
-            title="Make it yours"
+            title="Build your order"
             aside={
               isCustomised ? (
                 <button

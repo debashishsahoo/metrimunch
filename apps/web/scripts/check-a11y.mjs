@@ -27,6 +27,8 @@ const pages = [
 ];
 const browser = await launch();
 const page = await browser.newPage();
+// The deployed site's Content-Security-Policy blocks injected scripts, axe included.
+await page.setBypassCSP(true);
 const found = new Map();
 for (const [width, height] of [
   [375, 812],

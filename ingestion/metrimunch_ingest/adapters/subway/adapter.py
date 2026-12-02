@@ -87,6 +87,11 @@ SAUCES = {
     "sweet chilli sauce": "Sweet Chilli Sauce",
     "sweet chilli": "Sweet Chilli Sauce",
     "marinara sauce": "Marinara Sauce",
+    "tomato sauce": "Tomato Sauce",
+    "mexican salsa": "Mexican Salsa",
+    "spicy mayonnaise": "Spicy Mayonnaise",
+    "habanero hot sauce": "Habanero Hot Sauce",
+    "thousand island dressing": "Thousand Island Dressing",
 }
 VEGETABLES = {
     "lettuce": "Lettuce",
@@ -100,7 +105,11 @@ VEGETABLES = {
     "pickle": "Pickle (3 wheels)",
     "jalapeno pepper": "Jalapeno Pepper (3 rings)",
     "avocado": "Avocado",
+    "beetroot": "Beetroot (Selected Locations Only)",
+    "pineapple": "Pineapple (Selected Locations Only)",
 }
+# Meats the ordering app lets you add to any sub, wrap or salad.
+ADD_MEATS = ("Bacon, Smoky", "Pepperoni")
 BREADS = {
     "wheat bread": "Subway 6-Inch® Wheat Bread",
     "white bread": "Subway 6-Inch® White Bread",
@@ -364,6 +373,28 @@ def build_groups(recipe: Recipe, section: str, parts: Parts) -> tuple[OptionGrou
                         delta=_delta(row, 1, "official", None),
                     )
                     for name in recipe.proteins
+                    if (row := parts.get(name)) is not None
+                ),
+            )
+        )
+
+    add_meats = [name for name in ADD_MEATS if name not in recipe.proteins and parts.get(name)]
+    if add_meats:
+        groups.append(
+            OptionGroup(
+                slug="add-meat",
+                name="Add meat",
+                min_select=0,
+                max_select=None,
+                options=tuple(
+                    Option(
+                        slug=f"add-{slugify(name)}",
+                        label=_display_name(name).split(",")[0],
+                        action="add",
+                        component_slug=slugify(name),
+                        delta=_delta(row, 1, "official", None),
+                    )
+                    for name in add_meats
                     if (row := parts.get(name)) is not None
                 ),
             )

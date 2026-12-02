@@ -19,6 +19,8 @@ dev-dist/
 *.key
 supabase/.env
 supabase/functions/.env
+# Vercel CLI link and its tokens
+.vercel
 
 # Local Supabase state and database dumps
 supabase/.branches/

@@ -42,13 +42,20 @@ def promote_components(
 
 
 def promote_item(
-    conn: Connection, context: RunContext, item: MenuItem, component_ids: dict[str, str]
+    conn: Connection,
+    context: RunContext,
+    item: MenuItem,
+    component_ids: dict[str, str],
+    section_order: int = 0,
 ) -> None:
     assert context.vendor_id is not None
     category = conn.execute(
-        """insert into public.menu_categories (vendor_id, slug, name) values (%s, %s, %s)
-           on conflict (vendor_id, slug) do update set name = excluded.name returning id""",
-        (context.vendor_id, item.category_slug, item.category_name),
+        """insert into public.menu_categories (vendor_id, slug, name, sort_order)
+           values (%s, %s, %s, %s)
+           on conflict (vendor_id, slug) do update
+             set name = excluded.name, sort_order = excluded.sort_order
+           returning id""",
+        (context.vendor_id, item.category_slug, item.category_name, section_order),
     ).fetchone()
     assert category is not None
     row = conn.execute(
@@ -245,8 +252,8 @@ def _write_fact(
         sql.SQL(
             """insert into public.nutrition_profiles ({subject}, basis, serving_quantity, serving_unit,
                  {nutrients}, source_document_id, source_locator, source_values, verification_status,
-                 derivation, last_verified_at, ingestion_run_id)
-               values (%s, %s, %s, %s, {placeholders}, %s, %s, %s, %s, %s, now(), %s)"""
+                 derivation, energy_kcal_is_derived, last_verified_at, ingestion_run_id)
+               values (%s, %s, %s, %s, {placeholders}, %s, %s, %s, %s, %s, %s, now(), %s)"""
         ).format(
             subject=sql.Identifier(subject),
             nutrients=sql.SQL(", ").join(sql.Identifier(name) for name in NUTRIENT_FIELDS),
@@ -263,6 +270,7 @@ def _write_fact(
             json.dumps(fact.source_values),
             fact.verification_status,
             json.dumps(fact.derivation) if fact.derivation else None,
+            fact.energy_kcal_is_derived,
             context.run_id,
         ),
     )

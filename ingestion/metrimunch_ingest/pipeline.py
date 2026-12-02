@@ -119,8 +119,15 @@ def _run(
         component_ids = menu_promotion.promote_components(
             conn, context.vendor_id, list(menu.components)
         )
+        # Sections are shown in the order the document first lists them.
+        section_order = {
+            slug: position
+            for position, slug in enumerate(dict.fromkeys(i.category_slug for i in menu.items))
+        }
         for item, _ in promotable:
-            menu_promotion.promote_item(conn, context, item, component_ids)
+            menu_promotion.promote_item(
+                conn, context, item, component_ids, section_order[item.category_slug]
+            )
         # Rejected items are not "missing": keep showing their last good version.
         rejected = {item.slug for item in menu.items} - valid_slugs
         discontinued = menu_promotion.discontinue_missing(
