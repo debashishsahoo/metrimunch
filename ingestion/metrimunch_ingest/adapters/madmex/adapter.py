@@ -40,6 +40,8 @@ from metrimunch_ingest.sources import MAD_MEX_CALCULATOR, SourceDefinition
 from metrimunch_ingest.validate.nutrition_rules import Issue
 
 SMALL_SUFFIX = " (SML)"
+# Standard ingredients the ordering app sells a second serve of.
+EXTRA_SERVES = {"Cheese Shredded", "Black Beans", "Queso (Cheese)"}
 DEFAULT_FILLING = "Chicken Chipotle"
 SUMMED = "sum of the calculator's per-serve values for each ingredient"
 
@@ -380,6 +382,45 @@ def build_variant(menu: Menu, product_name: str, standard: list[Ingredient], siz
             ),
         )
     )
+    # Mad Mex's app also sells a second serve of the filling and of standard ingredients.
+    groups.append(
+        OptionGroup(
+            slug="extra-protein",
+            name="Double your protein",
+            min_select=0,
+            max_select=None,
+            options=tuple(
+                Option(
+                    slug=f"extra-{slugify(display_name(f.name))}",
+                    label=f"Extra {display_name(f.name).lower()}",
+                    action="add",
+                    component_slug=menu.use(f),
+                    delta=_added(menu, f),
+                )
+                for f in fillings
+            ),
+        )
+    )
+    doubled = [i for i in standard if base_name(i.name) not in BASES and i is not default_salsa]
+    if doubled:
+        groups.append(
+            OptionGroup(
+                slug="extra-serve",
+                name="Extra serve",
+                min_select=0,
+                max_select=None,
+                options=tuple(
+                    Option(
+                        slug=f"extra-{slugify(display_name(i.name))}",
+                        label=f"Extra {display_name(i.name).lower()}",
+                        action="add",
+                        component_slug=menu.use(i),
+                        delta=_added(menu, i),
+                    )
+                    for i in doubled
+                ),
+            )
+        )
     removable = [i for i in standard if base_name(i.name) not in BASES and i is not default_salsa]
     groups.append(
         OptionGroup(

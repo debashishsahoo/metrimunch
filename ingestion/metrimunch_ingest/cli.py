@@ -25,6 +25,7 @@ from metrimunch_ingest.adapters.grilld.importer import import_grilld_ordering
 from metrimunch_ingest.adapters.gyg.adapter import GygNutritionAdapter
 from metrimunch_ingest.adapters.gyg_ordering.importer import import_gyg_ordering
 from metrimunch_ingest.adapters.madmex.adapter import MadMexCalculatorAdapter
+from metrimunch_ingest.adapters.madmex.ordering import import_madmex_ordering
 from metrimunch_ingest.adapters.open_food_facts.client import OpenFoodFactsClient
 from metrimunch_ingest.adapters.subway.adapter import SubwayNutritionAdapter
 from metrimunch_ingest.adapters.subway_ordering.importer import import_subway_ordering
@@ -42,6 +43,7 @@ ORDERING_IMPORTS = {
     "gyg": import_gyg_ordering,
     "subway": import_subway_ordering,
     "grilld": import_grilld_ordering,
+    "madmex": import_madmex_ordering,
 }
 
 MENU_ADAPTERS: dict[str, MenuAdapter] = {

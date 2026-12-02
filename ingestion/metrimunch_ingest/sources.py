@@ -167,6 +167,29 @@ MAD_MEX_CALCULATOR = SourceDefinition(
     ),
 )
 
+MAD_MEX_ORDERING = SourceDefinition(
+    slug="mad-mex-ordering-prices",
+    name="Mad Mex online ordering (prices)",
+    source_type="official_ordering",
+    homepage_url="https://order.madmex.com.au",
+    access_method="manual",
+    access_allowed=True,
+    terms_url="https://www.madmex.com.au/terms-conditions/",
+    terms_reviewed_on=date(2026, 12, 2),
+    access_notes=(
+        "Prices for one named store, read in a browser from each item's customise panel in the "
+        "ordering app, one item at a time; no sign-in, nothing ordered. Mad Mex's terms prohibit "
+        "data mining; the project owner decided on 2026-12-01 to record store prices anyway for "
+        "this non-commercial project, credit Mad Mex wherever they're shown, and withdraw them on "
+        "request (ADR 0010)."
+    ),
+    vendor=MAD_MEX_CALCULATOR.vendor,
+    attribution=(
+        "Prices from Mad Mex's online ordering for the named store. MetriMunch isn't affiliated "
+        "with or endorsed by Mad Mex."
+    ),
+)
+
 GRILLD_ORDERING = SourceDefinition(
     slug="grilld-ordering",
     name="Grill'd online ordering (nutrition and prices)",
@@ -320,6 +343,7 @@ SOURCES = {
         GYG_NUTRITION,
         GYG_ORDERING,
         MAD_MEX_CALCULATOR,
+        MAD_MEX_ORDERING,
         GRILLD_ORDERING,
         ZAMBRERO_NUTRITION,
         ZAMBRERO_ORDERING,
