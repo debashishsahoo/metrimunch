@@ -502,16 +502,32 @@
     "production": {
       "project_id": "jpknumuzqfhdfxvunpfj",
       "auth": {
-        "site_url": "https://metrimunch.vercel.app",
-        "additional_redirect_urls": ["https://metrimunch.vercel.app/auth/callback"],
+        "site_url": "https://metrimunch.com",
+        "additional_redirect_urls": [
+          "https://metrimunch.com/auth/callback",
+          "https://www.metrimunch.com/auth/callback",
+          "https://metrimunch.vercel.app/auth/callback"
+        ],
         "email": {
           "enable_confirmations": true,
           "max_frequency": "1m0s",
-          "otp_length": 8
+          "otp_length": 8,
+          // Sign-in emails go through Resend. The key is read from your shell when you push
+          // (RESEND_API_KEY); it is never written to a file.
+          "smtp": {
+            "enabled": true,
+            "host": "smtp.resend.com",
+            "port": 465,
+            "user": "resend",
+            "pass": "env(RESEND_API_KEY)",
+            "admin_email": "noreply@metrimunch.com",
+            "sender_name": "MetriMunch"
+          }
         },
         "mfa": {
           "totp": { "enroll_enabled": true, "verify_enabled": true }
         },
+        "rate_limit": { "email_sent": 30 },
         "sms": { "enable_confirmations": true }
       },
       "db": {

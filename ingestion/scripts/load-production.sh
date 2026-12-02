@@ -22,6 +22,11 @@ unset password encoded
 source .venv/bin/activate
 ingest() { python -m metrimunch_ingest "$@"; }
 
+if ! python -c 'import os, psycopg; psycopg.connect(os.environ["METRIMUNCH_DATABASE_URL"], connect_timeout=15).close()' 2>/dev/null; then
+  echo "Couldn't sign in to the database. Check the password (Supabase dashboard: Project Settings > Database)." >&2
+  exit 1
+fi
+
 echo "== Restaurant nutrition"
 ingest run gyg-nutrition-guide --file downloads/gyg-nutrition-261029.pdf \
   --url "https://www.guzmanygomez.com.au/wp-content/uploads/2026/11/261029_NUTRITION_ALLERGEN_GUIDE_420X297MM.pdf" \
