@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { queryOptions, useQuery } from '@tanstack/react-query';
 import { servingToPer100, type Nutrients } from '@metrimunch/core';
 import {
   menuConfigurationsSelect,
@@ -170,11 +170,15 @@ async function fetchMenuItem(
   };
 }
 
-export function useMenuItem(vendorSlug: string, itemSlug: string, sizeSlug: string | null) {
-  return useQuery({
+export function menuItemQuery(vendorSlug: string, itemSlug: string, sizeSlug: string | null) {
+  return queryOptions({
     queryKey: ['menu-item', vendorSlug, itemSlug, sizeSlug],
     queryFn: () => fetchMenuItem(vendorSlug, itemSlug, sizeSlug),
   });
+}
+
+export function useMenuItem(vendorSlug: string, itemSlug: string, sizeSlug: string | null) {
+  return useQuery(menuItemQuery(vendorSlug, itemSlug, sizeSlug));
 }
 
 const SIZE_ORDER = ['kids', 'mini', 'small', 'regular', 'medium', 'large', 'big', 'family'];

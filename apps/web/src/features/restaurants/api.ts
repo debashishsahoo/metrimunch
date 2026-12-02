@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { queryOptions, useQuery } from '@tanstack/react-query';
 import { toCatalogEntry, type CatalogEntry } from '@/catalog/types';
 import { fetchAllPages } from '@/lib/paging';
 import { supabase } from '@/lib/supabase';
@@ -137,9 +137,13 @@ async function fetchRestaurantMenu(vendorSlug: string): Promise<RestaurantMenu |
   };
 }
 
-export function useRestaurantMenu(vendorSlug: string) {
-  return useQuery({
+export function restaurantMenuQuery(vendorSlug: string) {
+  return queryOptions({
     queryKey: ['restaurant-menu', vendorSlug],
     queryFn: () => fetchRestaurantMenu(vendorSlug),
   });
+}
+
+export function useRestaurantMenu(vendorSlug: string) {
+  return useQuery(restaurantMenuQuery(vendorSlug));
 }

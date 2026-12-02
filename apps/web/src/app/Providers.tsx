@@ -6,8 +6,10 @@ function createQueryClient() {
   return new QueryClient({
     defaultOptions: {
       queries: {
-        // Catalog data changes monthly at most; there is no need to refetch on every focus.
-        staleTime: 5 * 60 * 1000,
+        // Catalog data changes monthly at most, so a page visited in the last hour
+        // isn't fetched again, and nothing is refetched on focus.
+        staleTime: 60 * 60 * 1000,
+        gcTime: 60 * 60 * 1000,
         refetchOnWindowFocus: false,
         retry: 1,
       },

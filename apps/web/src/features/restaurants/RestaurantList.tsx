@@ -1,5 +1,6 @@
 import { ChevronRight } from 'lucide-react';
 import { Link } from 'react-router';
+import { usePrefetch } from '@/app/prefetch';
 import { VendorMark } from '@/components/brand/VendorMark';
 import { storeName, useRestaurants, type Restaurant } from './api';
 
@@ -48,9 +49,12 @@ function RestaurantCard({
   headingLevel: 2 | 3;
 }) {
   const Heading = headingLevel === 2 ? 'h2' : 'h3';
+  const href = `/restaurants/${restaurant.slug}`;
+  const prefetch = usePrefetch(href);
   return (
     <Link
-      to={`/restaurants/${restaurant.slug}`}
+      to={href}
+      {...prefetch}
       className="group flex min-h-24 items-center gap-4 rounded-card bg-surface p-4 shadow-raised transition-shadow hover:ring-2 hover:ring-line"
     >
       <VendorMark slug={restaurant.slug} name={restaurant.name} />

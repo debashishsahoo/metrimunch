@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router';
+import { usePrefetch } from '@/app/prefetch';
 import { Search } from 'lucide-react';
 import type { CatalogEntry } from '@/catalog/types';
 import { DetailError, DetailLoading, DetailNotFound } from '@/components/catalog/DetailStates';
@@ -133,9 +134,11 @@ function MenuSectionList({ section }: { section: MenuSection }) {
 }
 
 function MenuRow({ entry }: { entry: CatalogEntry }) {
+  const prefetch = usePrefetch(entry.href);
   return (
     <Link
       to={entry.href}
+      {...prefetch}
       className="group flex items-center justify-between gap-4 rounded-card bg-surface px-4 py-3 shadow-raised transition-shadow hover:ring-2 hover:ring-line"
     >
       <div className="min-w-0">
