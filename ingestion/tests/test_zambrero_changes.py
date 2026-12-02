@@ -35,6 +35,11 @@ def test_a_classic_bowl_offers_sauce_leave_out_and_add() -> None:
         "Guacamole",
         "Extra cheese",
         "Extra sour cream",
+        "Extra protein",
+        "Kale slaw",
+        "Fire roasted capsicum & onion",
+        "Signature salsa",
+        "Pickled red onion",
     ]
 
 
@@ -46,3 +51,14 @@ def test_small_items_use_the_smaller_serves_and_guacamole_is_official() -> None:
     assert no_guac.delta is not None and no_guac.delta.nutrients.energy_kj == -353
     assert no_guac.delta.verification_status == "official_derived"
     assert groups["add"].options[0].label == "Extra guacamole"
+
+
+def test_price_only_add_ons_follow_what_the_app_offers() -> None:
+    def add_ons(item: str, size: str) -> list[str]:
+        groups = {g.slug: g for g in ZambreroChanges(TABLE).groups(item, size, True)}
+        return [o.label for o in groups["add"].options if o.delta is None]
+
+    assert "Extra protein" in add_ons("classic-bowl", "Regular")
+    assert "Extra protein" not in add_ons("classic-bowl", "Big")
+    assert "Kale slaw" not in add_ons("signature-bowl", "Regular")
+    assert "Fire roasted capsicum & onion" not in add_ons("quesadilla", "Regular")

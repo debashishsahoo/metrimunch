@@ -30,6 +30,7 @@ from metrimunch_ingest.adapters.open_food_facts.client import OpenFoodFactsClien
 from metrimunch_ingest.adapters.subway.adapter import SubwayNutritionAdapter
 from metrimunch_ingest.adapters.subway_ordering.importer import import_subway_ordering
 from metrimunch_ingest.adapters.zambrero.adapter import ZambreroNutritionAdapter
+from metrimunch_ingest.adapters.zambrero.ordering import import_zambrero_ordering
 from metrimunch_ingest.discovery import NoUsableDocumentError, select_latest
 from metrimunch_ingest.load.runs import RunAlreadyActiveError, connect
 from metrimunch_ingest.pipeline import OlderThanCurrentError, run_menu_source
@@ -44,6 +45,7 @@ ORDERING_IMPORTS = {
     "subway": import_subway_ordering,
     "grilld": import_grilld_ordering,
     "madmex": import_madmex_ordering,
+    "zambrero": import_zambrero_ordering,
 }
 
 MENU_ADAPTERS: dict[str, MenuAdapter] = {

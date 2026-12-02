@@ -227,7 +227,27 @@ STANDARD: dict[str, tuple[str, ...]] = {
     "nachos": ("cheese", "sour cream", "guacamole", "salsa", "jalapenos"),
 }
 EXTRAS = ("cheese", "sour cream")
+# Add-ons Zambrero's app sells that its guide gives no figures for: offered with their price only.
+PRICE_ONLY = (
+    "Extra protein",
+    "Kale slaw",
+    "Fire roasted capsicum & onion",
+    "Signature salsa",
+    "Pickled red onion",
+)
 TACOS = {"soft-taco", "dos-capas", "fat-taco"}
+
+
+def _offered(label: str, item_slug: str, size_label: str) -> bool:
+    """Whether the app offers a price-only add-on on this item: Big sizes have no extra
+    protein, Signature items already include kale slaw, and the quesadilla has no capsicum."""
+    if label == "Extra protein":
+        return size_label != "Big"
+    if label == "Kale slaw":
+        return not item_slug.startswith("signature-")
+    if label == "Fire roasted capsicum & onion":
+        return item_slug != "quesadilla"
+    return True
 
 
 def _negated(nutrients: Nutrients) -> Nutrients:
@@ -347,6 +367,16 @@ class ZambreroChanges:
                 )
                 for key in EXTRAS
                 if key in standard
+            ]
+            add += [
+                Option(
+                    slug=f"add-{slugify(label)}",
+                    label=label,
+                    action="add",
+                    component_slug=self._component(label),
+                )
+                for label in PRICE_ONLY
+                if _offered(label, item_slug, size_label)
             ]
         if add:
             groups.append(
