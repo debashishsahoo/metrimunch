@@ -21,12 +21,12 @@ const source = (overrides: Partial<SourceStatus> = {}): SourceStatus => ({
 });
 
 describe('scheduleHealth', () => {
-  it('is fine after a recent check, and stale after three quiet days', () => {
-    expect(scheduleHealth('2026-12-01T17:00:00Z', now).kind).toBe('ok');
-    expect(scheduleHealth('2026-11-28T17:00:00Z', now)).toEqual({
+  it('is fine within a month of a check, and stale after 35 quiet days', () => {
+    expect(scheduleHealth('2026-11-01T17:00:00Z', now).kind).toBe('ok');
+    expect(scheduleHealth('2026-10-27T17:00:00Z', now)).toEqual({
       kind: 'stale',
-      lastCheck: '2026-11-28T17:00:00Z',
-      days: 3,
+      lastCheck: '2026-10-27T17:00:00Z',
+      days: 35,
     });
     expect(scheduleHealth(null, now).kind).toBe('never');
   });

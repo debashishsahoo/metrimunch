@@ -1,8 +1,9 @@
 # The scheduled data refresh.
 #
-# Checks once a day which sources are due. Each source still refreshes only
-# on its own interval (30 days by default, in sync_schedules); checking daily
-# is what lets a refresh requested from the admin page happen within a day.
+# Checks once a month which sources are due. Each source refreshes on its own
+# interval (30 days by default, in sync_schedules), so a monthly check is all
+# the data needs. A refresh requested from the admin page waits for the next
+# check; to run it sooner, start this workflow from the Actions tab.
 #
 # Sources whose terms rule out automation are never fetched. For those, the
 # job opens (or keeps open) a GitHub issue asking for a manual download.
@@ -14,7 +15,7 @@ name: Data refresh
 
 on:
   schedule:
-    - cron: '0 17 * * *' # 03:00 AEST / 04:00 AEDT
+    - cron: '0 17 1 * *' # the 2nd of each month, 03:00 AEST / 04:00 AEDT
   workflow_dispatch:
     inputs:
       source:
